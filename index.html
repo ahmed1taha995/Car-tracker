@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>مساعد سيارتي</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#05070b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مساعد سيارتي" />
@@ -113,19 +113,154 @@
         </div>
       </div>
 
-      <!-- Odometer Banner -->
-      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <span class="text-xs text-slate-400 block mb-0.5">قراءة العداد الحالية</span>
-          <div class="flex items-baseline gap-1.5">
-            <span id="headerOdometer" class="text-2xl font-extrabold tracking-tight text-white num-ltr">84,620</span>
-            <span class="text-xs font-semibold text-blue-400">كم</span>
-          </div>
+      <!-- Authentic Interactive Car Instrument Cluster (Modeled on User's Dashboard) -->
+      <div class="bg-[#05070b] border border-slate-700/80 rounded-2xl p-2.5 shadow-inner relative overflow-hidden">
+        <svg id="carClusterSvg" viewBox="0 0 420 156" class="w-full h-auto block select-none" style="direction:ltr;unicode-bidi:isolate;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="dialBg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#111622"/>
+              <stop offset="82%" stop-color="#070a10"/>
+              <stop offset="100%" stop-color="#020305"/>
+            </radialGradient>
+            <filter id="whiteGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="1.1" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Outer cluster housing -->
+          <rect x="2" y="2" width="416" height="152" rx="22" fill="#04060a" stroke="#1e293b" stroke-width="1.2"/>
+
+          <!-- LEFT DIAL: TACHOMETER (x1000 r/min) + TEMP GAUGE -->
+          <g id="tachDial">
+            <circle cx="80" cy="78" r="66" fill="url(#dialBg)" stroke="#334155" stroke-width="1.5"/>
+            <circle cx="80" cy="78" r="62" fill="none" stroke="#1e293b" stroke-width="0.8"/>
+            <!-- Redline arc (6.5 to 8) -->
+            <path d="M 134 55 A 58 58 0 0 1 124 116" fill="none" stroke="#f97316" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Tach ticks & numbers (generated cleanly via SVG elements) -->
+            <g fill="#f8fafc" font-family="Cairo, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">
+              <text x="41" y="101">0</text>
+              <text x="33" y="79">1</text>
+              <text x="41" y="54">2</text>
+              <text x="61" y="36">3</text>
+              <text x="86" y="32">4</text>
+              <text x="110" y="42">5</text>
+              <text x="124" y="62">6</text>
+              <text x="126" y="86">7</text>
+              <text x="114" y="106" fill="#fb923c">8</text>
+            </g>
+            <text x="80" y="96" fill="#cbd5e1" font-family="Cairo, sans-serif" font-size="7" font-weight="600" text-anchor="middle">x1000r/min</text>
+            <!-- Idle needle (~0.9) -->
+            <line x1="80" y1="78" x2="36" y2="75" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" filter="url(#whiteGlow)"/>
+            <circle cx="80" cy="78" r="6.5" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+
+            <!-- Coolant Temp Bottom Bar (C -> H) -->
+            <text x="53" y="128" fill="#e2e8f0" font-family="Cairo, sans-serif" font-size="8" font-weight="700" text-anchor="end">C</text>
+            <text x="107" y="128" fill="#e2e8f0" font-family="Cairo, sans-serif" font-size="8" font-weight="700" text-anchor="start">H</text>
+            <!-- Amber temp icon -->
+            <circle cx="80" cy="112" r="2.2" fill="#f59e0b"/>
+            <line x1="80" y1="106" x2="80" y2="112" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M 75 115 Q 77.5 113.5 80 115 Q 82.5 116.5 85 115" fill="none" stroke="#f59e0b" stroke-width="1.1"/>
+            <!-- Temp 8 segments (4 lit) -->
+            <g>
+              <rect x="57" y="121" width="4.5" height="5" rx="1" fill="#ffffff"/>
+              <rect x="63" y="122" width="4.5" height="5" rx="1" fill="#ffffff"/>
+              <rect x="69" y="122.5" width="4.5" height="5" rx="1" fill="#ffffff"/>
+              <rect x="75" y="123" width="4.5" height="5" rx="1" fill="#ffffff"/>
+              <rect x="81" y="123" width="4.5" height="5" rx="1" fill="#334155"/>
+              <rect x="87" y="122.5" width="4.5" height="5" rx="1" fill="#334155"/>
+              <rect x="93" y="122" width="4.5" height="5" rx="1" fill="#334155"/>
+              <rect x="99" y="121" width="4.5" height="5" rx="1" fill="#334155"/>
+            </g>
+          </g>
+
+          <!-- CENTER MONOCHROME LCD DISPLAY -->
+          <g id="centerLcd">
+            <rect x="154" y="16" width="112" height="124" rx="8" fill="#080c14" stroke="#1e293b" stroke-width="1"/>
+            <!-- Top & bottom white divider lines -->
+            <line x1="162" y1="26" x2="258" y2="26" stroke="#f8fafc" stroke-width="1.2" opacity="0.9"/>
+            <line x1="162" y1="112" x2="258" y2="112" stroke="#f8fafc" stroke-width="1.2" opacity="0.9"/>
+
+            <!-- Top-down Car Outline (Left side of center LCD) -->
+            <g transform="translate(166, 36)">
+              <rect x="4" y="4" width="26" height="58" rx="9" fill="none" stroke="#ffffff" stroke-width="2" filter="url(#whiteGlow)"/>
+              <rect x="8" y="17" width="18" height="28" rx="4" fill="#ffffff" opacity="0.92"/>
+              <path d="M 8 20 Q 17 14 26 20" fill="none" stroke="#080c14" stroke-width="1.8"/>
+              <path d="M 9 43 Q 17 47 25 43" fill="none" stroke="#080c14" stroke-width="1.6"/>
+              <!-- Side mirrors -->
+              <rect x="0" y="18" width="4" height="5" rx="1.5" fill="#ffffff"/>
+              <rect x="30" y="18" width="4" height="5" rx="1.5" fill="#ffffff"/>
+            </g>
+
+            <!-- Gear Indicator (Clickable P/R/N/D) -->
+            <g id="clusterGearBtn" class="cursor-pointer">
+              <text id="clusterGearText" x="231" y="61" fill="#ffffff" font-family="monospace" font-size="28" font-weight="800" text-anchor="middle" filter="url(#whiteGlow)">N</text>
+            </g>
+
+            <!-- Range (DTE) Readout -->
+            <g id="clusterRangeGroup">
+              <!-- Small car + fuel indicator -->
+              <rect x="208" y="75" width="14" height="6" rx="2" fill="#e2e8f0"/>
+              <circle cx="211" cy="82" r="1.6" fill="#e2e8f0"/>
+              <circle cx="219" cy="82" r="1.6" fill="#e2e8f0"/>
+              <rect x="226" y="74" width="6" height="8" rx="1" fill="#e2e8f0"/>
+              <text id="clusterRangeVal" x="233" y="99" fill="#ffffff" font-family="monospace" font-size="15.5" font-weight="800" text-anchor="end" filter="url(#whiteGlow)">148</text>
+              <text x="237" y="99" fill="#cbd5e1" font-family="Cairo, sans-serif" font-size="9" font-weight="700" text-anchor="start">km</text>
+            </g>
+
+            <!-- ODO Bottom Bar (Clickable to update Odometer) -->
+            <g id="clusterOdoClick" class="cursor-pointer">
+              <text x="160" y="128" fill="#cbd5e1" font-family="Cairo, sans-serif" font-size="9" font-weight="800" text-anchor="start">ODO</text>
+              <text id="headerOdometer" x="240" y="129" fill="#ffffff" font-family="monospace" font-size="13" font-weight="800" text-anchor="end" filter="url(#whiteGlow)">12,126</text>
+              <text x="243" y="129" fill="#cbd5e1" font-family="Cairo, sans-serif" font-size="8.5" font-weight="700" text-anchor="start">km</text>
+            </g>
+          </g>
+
+          <!-- RIGHT DIAL: SPEEDOMETER (0-220 km/h) + INTERACTIVE 8-BAR FUEL GAUGE -->
+          <g id="speedDial">
+            <circle cx="340" cy="78" r="66" fill="url(#dialBg)" stroke="#334155" stroke-width="1.5"/>
+            <circle cx="340" cy="78" r="62" fill="none" stroke="#1e293b" stroke-width="0.8"/>
+            <g fill="#f8fafc" font-family="Cairo, sans-serif" font-size="8.2" font-weight="700" text-anchor="middle">
+              <text x="302" y="102">0</text>
+              <text x="293" y="83">20</text>
+              <text x="297" y="61">40</text>
+              <text x="310" y="43">60</text>
+              <text x="328" y="33">80</text>
+              <text x="349" y="33">100</text>
+              <text x="368" y="42">120</text>
+              <text x="381" y="59">140</text>
+              <text x="386" y="79">180</text>
+              <text x="376" y="101">220</text>
+            </g>
+            <text x="340" y="96" fill="#cbd5e1" font-family="Cairo, sans-serif" font-size="7.5" font-weight="600" text-anchor="middle">km/h</text>
+            <!-- Speed needle at 0 -->
+            <line x1="340" y1="78" x2="299" y2="96" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" filter="url(#whiteGlow)"/>
+            <circle cx="340" cy="78" r="6.5" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+
+            <!-- Fuel Gauge Bottom Bar (E -> F, Interactive!) -->
+            <text x="313" y="128" fill="#e2e8f0" font-family="Cairo, sans-serif" font-size="8" font-weight="700" text-anchor="end">E</text>
+            <text x="368" y="128" fill="#e2e8f0" font-family="Cairo, sans-serif" font-size="8" font-weight="700" text-anchor="start">F</text>
+            <!-- Amber Fuel Pump Icon -->
+            <rect x="336" y="107" width="7" height="9" rx="1.2" fill="#f59e0b"/>
+            <rect x="337.5" y="108.5" width="4" height="3" rx="0.5" fill="#070a10"/>
+            <path d="M 343 109 L 345.5 111 L 345.5 115" fill="none" stroke="#f59e0b" stroke-width="1.1"/>
+            <polygon points="348,111.5 351,110 351,113" fill="#f59e0b"/>
+            <!-- Dynamic Interactive Fuel Bars Group -->
+            <g id="clusterFuelBarsGroup"></g>
+          </g>
+        </svg>
+
+        <!-- Compact action strip below cluster -->
+        <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 px-1">
+          <span class="text-[10px] text-slate-400">اضغط على العداد أو شرط البنزين للتعديل المباشر</span>
+          <button id="openQuickOdoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold flex items-center gap-1 transition shadow-sm shrink-0">
+            <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+            <span>تحديث العداد</span>
+          </button>
         </div>
-        <button id="openQuickOdoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-          <i data-lucide="gauge" class="w-4 h-4"></i>
-          <span>تحديث العداد</span>
-        </button>
       </div>
     </header>
 
@@ -1020,7 +1155,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'car_tracker_mvp_v3';
+      const STORAGE_KEY = 'car_tracker_mvp_v4';
 
       const DEFAULT_FUEL_PRICES = {
         'بنزين 80': 13.75,
@@ -1045,50 +1180,51 @@
       function createDefaultState() {
         return {
           car: {
-            name: 'تويوتا كورولا 2021',
+            name: 'سيارتي',
             plateNumber: 'أ ب ج 4829',
-            odometer: 84620,
-            tankSize: 50,
+            odometer: 12126,
+            tankSize: 45,
             fuelBarsTotal: 8,
-            reserveLiters: 7,
-            currentBars: 5,
-            dashRangeKm: 390,
+            reserveLiters: 6,
+            currentBars: 3,
+            dashRangeKm: 148,
+            gear: 'N',
             preferredFuel: 'بنزين 92',
             licenseStart: '2026-01-10',
             licenseExpiry: '2027-01-10',
-            purchaseDate: '2024-06-15',
-            purchaseCondition: 'used',
-            purchaseOdometer: 62000
+            purchaseDate: '2025-06-01',
+            purchaseCondition: 'new',
+            purchaseOdometer: 0
           },
           fuelPrices: { ...DEFAULT_FUEL_PRICES },
           dailyLogs: [
-            { id: 'd0', date: '2026-01-05', odometer: 69400 },
-            { id: 'd1', date: '2026-12-01', odometer: 83980 },
-            { id: 'd2', date: '2026-12-09', odometer: 84340 },
-            { id: 'd3', date: '2026-12-11', odometer: 84435 },
-            { id: 'd4', date: '2026-12-13', odometer: 84515 },
-            { id: 'd5', date: '2026-12-14', odometer: 84572 },
-            { id: 'd6', date: '2026-12-15', odometer: 84620 }
+            { id: 'd0', date: '2026-01-05', odometer: 3200 },
+            { id: 'd1', date: '2026-12-01', odometer: 11490 },
+            { id: 'd2', date: '2026-12-09', odometer: 11850 },
+            { id: 'd3', date: '2026-12-11', odometer: 11940 },
+            { id: 'd4', date: '2026-12-13', odometer: 12020 },
+            { id: 'd5', date: '2026-12-14', odometer: 12078 },
+            { id: 'd6', date: '2026-12-15', odometer: 12126 }
           ],
           fillups: [
-            { id: 'f1', date: '2026-10-20', odometer: 82540, liters: 40.0, pricePerLiter: 15.25, cost: 610, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerKmPerL: 13.8 },
-            { id: 'f2', date: '2026-11-01', odometer: 83080, liters: 41.5, pricePerLiter: 15.25, cost: 633, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'مختلط', tripComputerKmPerL: 14.1 },
-            { id: 'f3', date: '2026-11-14', odometer: 83600, liters: 40.8, pricePerLiter: 15.25, cost: 622, fuelType: 'بنزين 92', fullTank: true, station: 'شيل', drivingMode: 'مدينة', tripComputerKmPerL: 13.9 },
-            { id: 'f4', date: '2026-11-27', odometer: 84110, liters: 41.0, pricePerLiter: 15.25, cost: 625, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerKmPerL: 13.7 },
-            { id: 'f5', date: '2026-12-09', odometer: 84620, liters: 39.8, pricePerLiter: 15.25, cost: 607, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'سفر', tripComputerKmPerL: 14.0 }
+            { id: 'f1', date: '2026-10-20', odometer: 10280, liters: 36.0, pricePerLiter: 15.25, cost: 549, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerKmPerL: 13.6 },
+            { id: 'f2', date: '2026-11-04', odometer: 10750, liters: 37.2, pricePerLiter: 15.25, cost: 567, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'مختلط', tripComputerKmPerL: 13.8 },
+            { id: 'f3', date: '2026-11-18', odometer: 11210, liters: 36.8, pricePerLiter: 15.25, cost: 561, fuelType: 'بنزين 92', fullTank: true, station: 'شيل', drivingMode: 'مدينة', tripComputerKmPerL: 13.5 },
+            { id: 'f4', date: '2026-12-02', odometer: 11680, liters: 37.0, pricePerLiter: 15.25, cost: 564, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerKmPerL: 13.7 },
+            { id: 'f5', date: '2026-12-12', odometer: 12126, liters: 35.5, pricePerLiter: 15.25, cost: 541, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'سفر', tripComputerKmPerL: 13.9 }
           ],
           maintenance: [
-            { id: 'm0', name: 'صيانة الـ 1,000 كم (فحص وتربيط مبدئي)', intervalKm: 1000, lastOdo: 0, lastDate: '2021-05-10', isOneTime: true, completedOnce: true },
-            { id: 'm1', name: 'تغيير زيت الموتور وفلتر الزيت', intervalKm: 10000, lastOdo: 80000, lastDate: '2026-09-12', isOneTime: false },
-            { id: 'm2', name: 'تدوير الكاوتش وضبط الزوايا', intervalKm: 10000, lastOdo: 80000, lastDate: '2026-09-12', isOneTime: false },
-            { id: 'm3', name: 'تغيير فلتر الهواء وفلتر التكييف', intervalKm: 20000, lastOdo: 80000, lastDate: '2026-09-12', isOneTime: false },
-            { id: 'm4', name: 'فحص وتغيير تيل الفرامل', intervalKm: 30000, lastOdo: 60000, lastDate: '2025-11-10', isOneTime: false },
-            { id: 'm5', name: 'تغيير البوجيهات وفلتر البنزين', intervalKm: 40000, lastOdo: 80000, lastDate: '2026-09-12', isOneTime: false },
-            { id: 'm6', name: 'تغيير زيت الفتيس وسير المجموعة', intervalKm: 60000, lastOdo: 60000, lastDate: '2025-11-10', isOneTime: false }
+            { id: 'm0', name: 'صيانة الـ 1,000 كم (فحص وتربيط مبدئي)', intervalKm: 1000, lastOdo: 0, lastDate: '2025-07-10', isOneTime: true, completedOnce: true },
+            { id: 'm1', name: 'تغيير زيت الموتور وفلتر الزيت', intervalKm: 10000, lastOdo: 10000, lastDate: '2026-10-05', isOneTime: false },
+            { id: 'm2', name: 'تدوير الكاوتش وضبط الزوايا', intervalKm: 10000, lastOdo: 10000, lastDate: '2026-10-05', isOneTime: false },
+            { id: 'm3', name: 'تغيير فلتر الهواء وفلتر التكييف', intervalKm: 20000, lastOdo: 0, lastDate: '2025-06-01', isOneTime: false },
+            { id: 'm4', name: 'فحص وتغيير تيل الفرامل', intervalKm: 30000, lastOdo: 0, lastDate: '2025-06-01', isOneTime: false },
+            { id: 'm5', name: 'تغيير البوجيهات وفلتر البنزين', intervalKm: 40000, lastOdo: 0, lastDate: '2025-06-01', isOneTime: false },
+            { id: 'm6', name: 'تغيير زيت الفتيس وسير المجموعة', intervalKm: 60000, lastOdo: 0, lastDate: '2025-06-01', isOneTime: false }
           ],
           maintenanceLogs: [
-            { id: 'ml1', name: 'صيانة الـ 80,000 كم (زيت + فلاتر + بوجيهات)', date: '2026-09-12', odometer: 80000, cost: 3450 },
-            { id: 'ml2', name: 'صيانة الـ 60,000 كم (زيت فتيس + تيل فرامل)', date: '2025-11-10', odometer: 60000, cost: 5200 }
+            { id: 'ml1', name: 'صيانة الـ 10,000 كم (زيت + فلتر + تدوير كاوتش)', date: '2026-10-05', odometer: 10000, cost: 2150 },
+            { id: 'ml2', name: 'صيانة الـ 1,000 كم الأولى (فحص وتربيط)', date: '2025-07-10', odometer: 1000, cost: 0 }
           ]
         };
       }
@@ -1561,6 +1697,37 @@
       function renderHeader() {
         document.getElementById('headerCarName').textContent = state.car.name;
         document.getElementById('headerOdometer').textContent = formatNum(state.car.odometer);
+
+        const rangeEl = document.getElementById('clusterRangeVal');
+        if (rangeEl) {
+          rangeEl.textContent = formatNum(state.car.dashRangeKm !== undefined ? state.car.dashRangeKm : 148);
+        }
+        const gearEl = document.getElementById('clusterGearText');
+        if (gearEl) {
+          gearEl.textContent = state.car.gear || 'N';
+        }
+
+        // Render curved interactive fuel bars inside the right speedometer dial
+        const barsGroup = document.getElementById('clusterFuelBarsGroup');
+        if (barsGroup) {
+          const totalBars = Math.max(4, Math.min(16, Number(state.car.fuelBarsTotal) || 8));
+          const curBars = Math.min(totalBars, Math.max(0, Number(state.car.currentBars) || 0));
+          const startX = 317;
+          const totalW = 48;
+          const gap = 1.4;
+          const barW = Math.max(2, (totalW - gap * (totalBars - 1)) / totalBars);
+          let svgBars = '';
+          for (let i = 0; i < totalBars; i++) {
+            const barNum = i + 1;
+            const x = startX + i * (barW + gap);
+            const norm = (i / Math.max(1, totalBars - 1)) * 2 - 1; // -1 to 1
+            const y = 123 - (1 - norm * norm) * -1.8 - 2; // subtle downward curve
+            const lit = barNum <= curBars;
+            const fill = !lit ? '#334155' : curBars <= 2 ? '#f59e0b' : '#ffffff';
+            svgBars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="5.5" rx="1" fill="${fill}" class="cursor-pointer" data-set-bar="${barNum}"/>`;
+          }
+          barsGroup.innerHTML = svgBars;
+        }
       }
 
       function renderDashboard() {
@@ -2135,6 +2302,7 @@
           const clickedBar = Number(setBarBtn.getAttribute('data-set-bar'));
           state.car.currentBars = (state.car.currentBars === clickedBar && clickedBar === 1) ? 0 : clickedBar;
           saveState();
+          renderHeader();
           renderDashboard();
           return;
         }
@@ -2191,10 +2359,25 @@
         openModal('quickOdoModal');
       });
 
+      document.getElementById('clusterOdoClick').addEventListener('click', () => {
+        document.getElementById('quickOdoInput').value = state.car.odometer;
+        document.getElementById('quickOdoError').classList.add('hidden');
+        openModal('quickOdoModal');
+      });
+
+      document.getElementById('clusterGearBtn').addEventListener('click', () => {
+        const gears = ['P', 'R', 'N', 'D'];
+        const cur = state.car.gear || 'N';
+        state.car.gear = gears[(gears.indexOf(cur) + 1) % gears.length];
+        saveState();
+        renderHeader();
+      });
+
       document.getElementById('dashRangeInput').addEventListener('input', () => {
         const val = Number(document.getElementById('dashRangeInput').value);
         state.car.dashRangeKm = isNaN(val) ? 0 : Math.max(0, Math.round(val));
         saveState();
+        renderHeader();
         renderDashboard();
       });
 
@@ -2730,17 +2913,14 @@
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
       }
-
       let deferredPrompt = null;
       const banner = document.getElementById('pwaInstallBanner');
       const installBtn = document.getElementById('pwaInstallBtn');
-
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
         if (banner) banner.classList.remove('hidden');
       });
-
       if (installBtn) {
         installBtn.addEventListener('click', async () => {
           if (!deferredPrompt) return;
@@ -2750,7 +2930,6 @@
           if (banner) banner.classList.add('hidden');
         });
       }
-
       window.addEventListener('appinstalled', () => {
         if (banner) banner.classList.add('hidden');
       });
