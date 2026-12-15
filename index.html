@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مساعد سيارتي</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مساعد سيارتي" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+    .app-shell {
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #f8fafc;
+      position: relative;
+      padding-bottom: 92px;
+      box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.18);
+    }
+    @media (max-width: 480px) {
+      body { background-color: #f8fafc; }
+      .app-shell { max-width: 100%; box-shadow: none; }
+    }
+    .bottom-nav {
+      max-width: 460px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    @media (max-width: 480px) {
+      .bottom-nav { max-width: 100%; }
+    }
+    .num-ltr {
+      direction: ltr;
+      display: inline-block;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    .toast-enter {
+      animation: slideDown 0.25s ease-out forwards;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translate(-50%, -14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    /* Print-ready Car History Report */
+    #printOnlySheet { display: none; }
+    @media print {
+      body { background: #ffffff !important; margin: 0; padding: 0; }
+      #appShell { display: none !important; }
+      #printOnlySheet {
+        display: block !important;
+        width: 100% !important;
+        padding: 16px !important;
+        color: #0f172a !important;
+        background: #ffffff !important;
+      }
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold">
+      <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+      <span id="toastMessage" class="flex-1"></span>
+    </div>
+
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center">
+            <i data-lucide="car-front" class="w-5 h-5 text-blue-400"></i>
+          </div>
+          <div>
+            <h1 id="headerCarName" class="text-base font-extrabold leading-tight">تويوتا كورولا 2021</h1>
+            <p class="text-xs text-slate-400">متابعة الوقود والصيانات والعداد</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="openStartFreshBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-sm" title="مسح البيانات التجريبية والبدء بسيارتك">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>ابدأ بعربيتي</span>
+          </button>
+          <button id="openCarSettingsBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="إعدادات السيارة">
+            <i data-lucide="settings-2" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Odometer Banner -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs text-slate-400 block mb-0.5">قراءة العداد الحالية</span>
+          <div class="flex items-baseline gap-1.5">
+            <span id="headerOdometer" class="text-2xl font-extrabold tracking-tight text-white num-ltr">84,620</span>
+            <span class="text-xs font-semibold text-blue-400">كم</span>
+          </div>
+        </div>
+        <button id="openQuickOdoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+          <i data-lucide="gauge" class="w-4 h-4"></i>
+          <span>تحديث العداد</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PWA Install Banner (shown automatically on Android Chrome when installable) -->
+    <div id="pwaInstallBanner" class="hidden mx-4 mt-4 bg-blue-600 text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <i data-lucide="smartphone" class="w-5 h-5 shrink-0"></i>
+        <div class="text-xs">
+          <p class="font-extrabold">ثبّت «مساعد سيارتي» على موبايلك</p>
+          <p class="text-[11px] text-blue-100">يعمل كأبلكيشن كامل حتى بدون إنترنت</p>
+        </div>
+      </div>
+      <button id="pwaInstallBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white text-blue-700 text-xs font-extrabold shrink-0">
+        تثبيت
+      </button>
+    </div>
+
+    <!-- Main View Container -->
+    <main class="px-4 pt-5 space-y-5">
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-4">
+        <!-- Abnormal Consumption Alert (Dynamic) -->
+        <div id="anomalyBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+          </div>
+          <div class="text-xs leading-relaxed text-amber-900">
+            <p class="font-bold text-amber-950 mb-0.5">تنبيه: ارتفاع ملحوظ في استهلاك الوقود</p>
+            <p id="anomalyText"></p>
+          </div>
+        </div>
+
+        <!-- License Renewal Alert Card -->
+        <div id="dashLicenseCard" class="rounded-2xl p-3.5 border shadow-sm flex items-center justify-between gap-3"></div>
+
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-slate-500 font-semibold">متوسط الاستهلاك</span>
+              <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                <i data-lucide="flame" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="text-xl font-extrabold text-slate-900"><span id="kpiAvgKmPerL" class="num-ltr">--</span> <span class="text-xs font-semibold text-slate-500">كم/لتر</span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">يعادل <span id="kpiLPer100" class="font-bold text-slate-600 num-ltr">--</span> لتر / 100 كم</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-slate-500 font-semibold">آخر تفويلة مشيت</span>
+              <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="route" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="text-xl font-extrabold text-slate-900"><span id="kpiLastTankKm" class="num-ltr">--</span> <span class="text-xs font-semibold text-slate-500">كم</span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">بمعدل <span id="kpiLastTankRate" class="font-bold text-emerald-600 num-ltr">--</span> كم/لتر</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-slate-500 font-semibold">تكلفة الكيلومتر</span>
+              <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+                <i data-lucide="coins" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="text-xl font-extrabold text-slate-900"><span id="kpiCostPerKm" class="num-ltr">--</span> <span class="text-xs font-semibold text-slate-500">ج.م</span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">وقود فقط لكل 1 كم</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-slate-500 font-semibold">إجمالي المصاريف</span>
+              <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="text-xl font-extrabold text-slate-900"><span id="kpiTotalSpend" class="num-ltr">--</span> <span class="text-xs font-semibold text-slate-500">ج.م</span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">وقود + صيانات مسجلة</div>
+          </div>
+        </div>
+
+        <!-- Daily Odometer & Distance (Day / Week / Month / Year) Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-600"></i>
+              <h2 class="text-sm font-extrabold text-slate-900">تتبع المسافات اليومي</h2>
+            </div>
+            <button id="openDailyOdoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center gap-1 transition">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              <span>تسجيل عداد اليوم</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+              <span class="text-[10px] text-slate-400 block">اليوم</span>
+              <strong id="distDay" class="text-sm font-extrabold text-indigo-700 num-ltr">0</strong>
+              <span class="text-[10px] text-slate-400 block">كم</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+              <span class="text-[10px] text-slate-400 block">الأسبوع</span>
+              <strong id="distWeek" class="text-sm font-extrabold text-slate-900 num-ltr">0</strong>
+              <span class="text-[10px] text-slate-400 block">كم</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+              <span class="text-[10px] text-slate-400 block">الشهر</span>
+              <strong id="distMonth" class="text-sm font-extrabold text-slate-900 num-ltr">0</strong>
+              <span class="text-[10px] text-slate-400 block">كم</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+              <span class="text-[10px] text-slate-400 block">السنة</span>
+              <strong id="distYear" class="text-sm font-extrabold text-slate-900 num-ltr">0</strong>
+              <span class="text-[10px] text-slate-400 block">كم</span>
+            </div>
+          </div>
+          <div id="dashOwnershipSummary" class="text-[11px] text-slate-600 bg-slate-50/80 border border-slate-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2"></div>
+        </div>
+
+        <!-- Fuel Gauge Bars & Trip Computer Reality Check Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="gauge-circle" class="w-4 h-4 text-blue-600"></i>
+              <h2 class="text-sm font-extrabold text-slate-900">مراقبة الشرط وواقعية كمبيوتر السيارة</h2>
+            </div>
+            <span id="fuelBarUnitLabel" class="text-[11px] font-bold text-slate-500"></span>
+          </div>
+
+          <!-- Interactive Fuel Gauge Bars -->
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1.5">
+              <span class="text-slate-500">اضغط لتحديد عدد الشرط المضيئة الآن:</span>
+              <strong id="fuelBarsCountText" class="text-blue-700 font-extrabold"></strong>
+            </div>
+            <div id="fuelBarsInteractive" class="flex items-center gap-1"></div>
+          </div>
+
+          <!-- Dashboard Range vs Real Range Check -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="dashRangeInput" class="text-xs font-bold text-slate-700">المدى الظاهر على العداد (كم):</label>
+              <input id="dashRangeInput" type="number" min="0" max="1500" step="5" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-center num-ltr" />
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-white rounded-lg p-2 border border-slate-200/60">
+                <span class="text-[10px] text-slate-400 block">المدى الواقعي (قبل اللمبة)</span>
+                <strong id="realRangeKm" class="text-sm font-extrabold text-blue-700 num-ltr">--</strong> <span class="text-[10px] text-slate-500">كم</span>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-slate-200/60">
+                <span class="text-[10px] text-slate-400 block">المتبقي الصافي بالتانك</span>
+                <strong id="realLitersLeft" class="text-sm font-extrabold text-slate-900 num-ltr">--</strong> <span class="text-[10px] text-slate-500">لتر</span>
+              </div>
+            </div>
+            <div id="rangeRealityVerdict" class="text-[11px] font-bold rounded-lg px-2.5 py-2"></div>
+          </div>
+
+          <!-- Trip Computer Avg Accuracy Box -->
+          <div id="tripComputerVerdictBox" class="text-[11px] rounded-xl px-3 py-2.5 border"></div>
+        </div>
+
+        <!-- Next Maintenance Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="wrench" class="w-4 h-4 text-blue-600"></i>
+              <h2 class="text-sm font-extrabold text-slate-900">أقرب صيانة قادمة</h2>
+            </div>
+            <button type="button" data-nav="maintenance" class="text-xs font-bold text-blue-600 hover:underline">عرض الكل</button>
+          </div>
+          <div id="dashNextMaint"></div>
+        </div>
+
+        <!-- Last Fill-up Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="fuel" class="w-4 h-4 text-emerald-600"></i>
+              <h2 class="text-sm font-extrabold text-slate-900">ملخص آخر تفويلة</h2>
+            </div>
+            <button type="button" data-nav="fuel" class="text-xs font-bold text-blue-600 hover:underline">سجل التفويلات</button>
+          </div>
+          <div id="dashLastFuel"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FUEL LOG -->
+      <section id="view-fuel" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">سجل التفويلات</h2>
+            <p class="text-xs text-slate-500">احسب استهلاكك وكم كيلو في كل تفويلة</p>
+          </div>
+          <button id="addFuelFromTabBtn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>تفويلة جديدة</span>
+          </button>
+        </div>
+
+        <!-- Fuel Totals Strip -->
+        <div class="grid grid-cols-3 gap-2.5 bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+          <div>
+            <span class="text-[11px] text-slate-400 block">عدد التفويلات</span>
+            <span id="fuelSummaryCount" class="text-base font-extrabold text-slate-900 num-ltr">0</span>
+          </div>
+          <div class="border-x border-slate-100">
+            <span class="text-[11px] text-slate-400 block">إجمالي اللترات</span>
+            <span id="fuelSummaryLiters" class="text-base font-extrabold text-blue-600 num-ltr">0</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block">إجمالي الوقود</span>
+            <span id="fuelSummaryCost" class="text-base font-extrabold text-emerald-600 num-ltr">0</span>
+          </div>
+        </div>
+
+        <!-- Fuel List -->
+        <div id="fuelListContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 3: MAINTENANCE -->
+      <section id="view-maintenance" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">جدول الصيانات</h2>
+            <p class="text-xs text-slate-500">تتبع تلقائي بناءً على قراءة العداد</p>
+          </div>
+          <button id="openAddMaintBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>بند جديد</span>
+          </button>
+        </div>
+
+        <!-- License Renewal Card in Maintenance Tab -->
+        <div id="maintLicenseCard" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm"></div>
+
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-2">
+          <button type="button" data-maint-filter="all" class="maint-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white transition">الكل</button>
+          <button type="button" data-maint-filter="due" class="maint-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">عاجل وقريب</button>
+          <button type="button" data-maint-filter="ok" class="maint-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">آمن</button>
+        </div>
+
+        <!-- Maintenance Cards -->
+        <div id="maintListContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 4: REPORTS -->
+      <section id="view-reports" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">التقارير والإحصائيات</h2>
+            <p class="text-xs text-slate-500">تحليل الاستهلاك وتكلفة تشغيل السيارة</p>
+          </div>
+          <button id="openResetConfirmBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+            إعادة ضبط البيانات
+          </button>
+        </div>
+
+        <!-- Export Car History Report (PDF) Card -->
+        <div class="bg-gradient-to-l from-slate-900 to-blue-950 text-white rounded-2xl p-4 shadow-md flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+              <i data-lucide="file-text" class="w-5 h-5 text-blue-300"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold">تقرير تاريخ العربية (للبيع والطباعة)</h3>
+              <p class="text-[11px] text-slate-300 mt-0.5">ملف منظم بكل الصيانات والعداد ومتوسط الاستهلاك جاهز كـ PDF</p>
+            </div>
+          </div>
+          <button id="openPrintReportBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-extrabold shrink-0 flex items-center gap-1.5 transition shadow-sm">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>تصدير PDF</span>
+          </button>
+        </div>
+
+        <!-- Consumption Trend Chart -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-900">تطور استهلاك الوقود (كم/لتر)</h3>
+            <span class="text-[11px] text-slate-400">للتفويلات الكاملة</span>
+          </div>
+          <div class="relative h-56">
+            <canvas id="consumptionChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Expenses Breakdown Chart -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-900">توزيع المصاريف (وقود مقابل صيانة)</h3>
+            <span id="reportTotalBadge" class="text-xs font-bold text-blue-600"></span>
+          </div>
+          <div class="relative h-52">
+            <canvas id="expenseChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Key Operating Stats -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900">ملخص التشغيل الشامل</h3>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl">
+              <span class="text-slate-500 block mb-1">إجمالي المسافة المسجلة</span>
+              <span id="repTotalKm" class="text-base font-extrabold text-slate-900 num-ltr">0</span> <span class="text-slate-500">كم</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl">
+              <span class="text-slate-500 block mb-1">التكلفة الشاملة للكيلو</span>
+              <span id="repAllCostPerKm" class="text-base font-extrabold text-slate-900 num-ltr">0</span> <span class="text-slate-500">ج.م</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl">
+              <span class="text-slate-500 block mb-1">أفضل معدل استهلاك</span>
+              <span id="repBestRate" class="text-base font-extrabold text-emerald-600 num-ltr">--</span> <span class="text-slate-500">كم/لتر</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl">
+              <span class="text-slate-500 block mb-1">مصاريف الصيانة المسجلة</span>
+              <span id="repMaintSpend" class="text-base font-extrabold text-amber-600 num-ltr">0</span> <span class="text-slate-500">ج.م</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export CSV/Excel & Backup/Restore Card -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="database-backup" class="w-4 h-4 text-blue-600"></i>
+            <h3 class="text-sm font-extrabold text-slate-900">تصدير Excel والنسخ الاحتياطي</h3>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">صدّر سجل التفويلات والمصاريف لفتحه على Excel، أو احفظ نسخة احتياطية كاملة من بيانات سيارتك واستعدها في أي وقت.</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button id="exportCsvBtn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>تصدير سجل التفويلات والمصاريف (Excel / CSV)</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="backupJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>حفظ نسخة احتياطية</span>
+              </button>
+              <button id="restoreJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>استعادة نسخة</span>
+              </button>
+            </div>
+            <input id="restoreJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar with Floating Add Button -->
+    <nav class="bottom-nav fixed bottom-0 w-full bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 z-30">
+      <div class="grid grid-cols-5 items-center text-center">
+        <button type="button" data-nav="dashboard" class="nav-btn flex flex-col items-center gap-1 py-1 text-blue-600">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold">الرئيسية</span>
+        </button>
+        <button type="button" data-nav="fuel" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+          <i data-lucide="fuel" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold">التفويلات</span>
+        </button>
+        <div class="flex justify-center -mt-7">
+          <button id="fabAddFuelBtn" type="button" class="w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/30 flex items-center justify-center transition transform active:scale-95" title="إضافة تفويلة سريعة">
+            <i data-lucide="plus" class="w-7 h-7"></i>
+          </button>
+        </div>
+        <button type="button" data-nav="maintenance" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+          <i data-lucide="wrench" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold">الصيانات</span>
+        </button>
+        <button type="button" data-nav="reports" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold">التقارير</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- MODAL 1: ADD FUEL (10-Second UX) -->
+    <div id="addFuelModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="fuel" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">تسجيل تفويلة جديدة</h3>
+              <p class="text-[11px] text-slate-500">أدخل العداد والمبلغ وسنحسب الباقي تلقائياً</p>
+            </div>
+          </div>
+          <button type="button" data-close-modal="addFuelModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="addFuelForm" class="space-y-4">
+          <!-- Fuel Type Pills -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">نوع الوقود</label>
+            <div class="grid grid-cols-4 gap-2" id="fuelTypePills">
+              <button type="button" data-fuel-type="بنزين 80" class="fuel-pill py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600">بنزين 80</button>
+              <button type="button" data-fuel-type="بنزين 92" class="fuel-pill py-2 rounded-xl text-xs font-bold border border-blue-600 bg-blue-50 text-blue-700">بنزين 92</button>
+              <button type="button" data-fuel-type="بنزين 95" class="fuel-pill py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600">بنزين 95</button>
+              <button type="button" data-fuel-type="غاز طبيعي" class="fuel-pill py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600">غاز طبيعي</button>
+            </div>
+          </div>
+
+          <!-- Odometer & Date -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="fuelOdoInput" class="block text-xs font-bold text-slate-700 mb-1">قراءة العداد (كم)</label>
+              <input id="fuelOdoInput" type="number" step="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-blue-600 num-ltr text-right" />
+              <p id="fuelOdoHint" class="text-[11px] text-slate-400 mt-1"></p>
+            </div>
+            <div>
+              <label for="fuelDateInput" class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+              <input id="fuelDateInput" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-blue-600" />
+            </div>
+          </div>
+
+          <!-- Cost, Price per Liter, Liters -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="fuelCostInput" class="block text-xs font-bold text-slate-700 mb-1">المبلغ (ج.م)</label>
+              <input id="fuelCostInput" type="number" step="0.5" min="1" placeholder="مثلاً 650" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-blue-600 num-ltr text-right" />
+            </div>
+            <div>
+              <label for="fuelPriceInput" class="block text-xs font-bold text-slate-700 mb-1">سعر اللتر</label>
+              <input id="fuelPriceInput" type="number" step="0.05" min="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-blue-600 num-ltr text-right" />
+            </div>
+            <div>
+              <label for="fuelLitersInput" class="block text-xs font-bold text-slate-700 mb-1">اللترات</label>
+              <input id="fuelLitersInput" type="number" step="0.01" min="0.5" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-slate-50 focus:outline-none focus:border-blue-600 num-ltr text-right" />
+            </div>
+          </div>
+
+          <!-- Close Fuel Monitoring Extras: Station, Driving Mode & Trip Computer -->
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="fuelStationInput" class="block text-[11px] font-bold text-slate-700 mb-1">المحطة</label>
+              <select id="fuelStationInput" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="وطنية">وطنية</option>
+                <option value="توتال">توتال</option>
+                <option value="شيل">شيل</option>
+                <option value="التعاون">التعاون</option>
+                <option value="مصر للبترول">مصر للبترول</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            <div>
+              <label for="fuelModeInput" class="block text-[11px] font-bold text-slate-700 mb-1">القيادة</label>
+              <select id="fuelModeInput" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="مختلط">مختلط</option>
+                <option value="مدينة">داخل المدينة</option>
+                <option value="سفر">سفر سريع</option>
+              </select>
+            </div>
+            <div>
+              <label for="fuelTripCompInput" class="block text-[11px] font-bold text-slate-700 mb-1">كمبيوتر السيارة</label>
+              <input id="fuelTripCompInput" type="number" step="0.1" min="2" max="40" placeholder="كم/لتر" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold num-ltr text-right" />
+            </div>
+          </div>
+
+          <!-- Full Tank Switch -->
+          <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-3 cursor-pointer">
+            <div>
+              <span class="text-xs font-extrabold text-slate-800 block">تفويلة كاملة (Full Tank)</span>
+              <span class="text-[11px] text-slate-500">تتيح حساب دقيق لمتوسط كم/لتر</span>
+            </div>
+            <input id="fuelFullTankInput" type="checkbox" checked class="w-5 h-5 accent-blue-600 rounded" />
+          </label>
+
+          <!-- Live Preview Box -->
+          <div id="fuelLivePreview" class="hidden bg-blue-50/80 border border-blue-200 rounded-2xl p-3 text-xs text-blue-950 flex items-center justify-between">
+            <div>
+              <span class="text-blue-700 block">المسافة منذ آخر تفويلة</span>
+              <strong id="previewDistance" class="text-sm font-extrabold"></strong>
+            </div>
+            <div class="text-left">
+              <span class="text-blue-700 block">معدل الاستهلاك المتوقع</span>
+              <strong id="previewRate" class="text-sm font-extrabold text-blue-700"></strong>
+            </div>
+          </div>
+
+          <!-- Validation Error -->
+          <p id="fuelFormError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-md shadow-blue-600/20 transition">
+            حفظ التفويلة وحساب الاستهلاك
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: MARK MAINTENANCE DONE -->
+    <div id="doneMaintModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">تسجيل إتمام الصيانة</h3>
+          <button type="button" data-close-modal="doneMaintModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <p id="doneMaintTitle" class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-2 rounded-xl mb-4"></p>
+        <form id="doneMaintForm" class="space-y-3.5">
+          <input type="hidden" id="doneMaintId" />
+          <div>
+            <label for="doneMaintOdo" class="block text-xs font-bold text-slate-700 mb-1">قراءة العداد وقت الصيانة (كم)</label>
+            <input id="doneMaintOdo" type="number" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+          </div>
+          <div>
+            <label for="doneMaintCost" class="block text-xs font-bold text-slate-700 mb-1">التكلفة المدفوعة (ج.م)</label>
+            <input id="doneMaintCost" type="number" min="0" step="10" placeholder="مثلاً 1400" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition">
+            تأكيد وتصفير عداد الصيانة
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 3: ADD / EDIT MAINTENANCE ITEM -->
+    <div id="addMaintModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="maintModalTitle" class="text-base font-extrabold text-slate-900">إضافة بند صيانة جديد</h3>
+          <button type="button" data-close-modal="addMaintModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="addMaintForm" class="space-y-3.5">
+          <input type="hidden" id="editMaintId" value="" />
+          <div>
+            <label for="newMaintName" class="block text-xs font-bold text-slate-700 mb-1">اسم الصيانة</label>
+            <input id="newMaintName" type="text" placeholder="مثلاً: تغيير زيت الفتيس" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+          </div>
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">المسافات المعتمدة (اختيار سريع)</span>
+            <div class="flex flex-wrap gap-1.5" id="milestoneQuickPills">
+              <button type="button" data-milestone-km="1000" class="milestone-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 num-ltr transition">1,000</button>
+              <button type="button" data-milestone-km="5000" class="milestone-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 num-ltr transition">5,000</button>
+              <button type="button" data-milestone-km="10000" class="milestone-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 num-ltr transition">10,000</button>
+              <button type="button" data-milestone-km="20000" class="milestone-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 num-ltr transition">20,000</button>
+              <button type="button" data-milestone-km="30000" class="milestone-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 num-ltr transition">30,000</button>
+              <button type="button" data-milestone-km="40000" class="milestone-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 num-ltr transition">40,000</button>
+              <button type="button" data-milestone-km="60000" class="milestone-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 num-ltr transition">60,000</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="newMaintInterval" class="block text-xs font-bold text-slate-700 mb-1">كل كام كيلو؟</label>
+              <input id="newMaintInterval" type="number" min="500" step="500" value="10000" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+            </div>
+            <div>
+              <label for="newMaintLastOdo" class="block text-xs font-bold text-slate-700 mb-1">آخر مرة عند عداد</label>
+              <input id="newMaintLastOdo" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+            </div>
+          </div>
+          <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2.5 cursor-pointer">
+            <span class="text-xs font-bold text-slate-700">صيانة لمرة واحدة فقط (مثل صيانة الـ 1,000 كم)</span>
+            <input id="newMaintOneTime" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+          </label>
+          <div class="flex items-center gap-2 pt-1">
+            <button id="deleteMaintBtn" type="button" class="hidden px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition">
+              حذف
+            </button>
+            <button id="saveMaintSubmitBtn" type="submit" class="flex-1 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition">
+              إضافة للجدول
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 4: QUICK ODOMETER UPDATE -->
+    <div id="quickOdoModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[400px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">تحديث قراءة العداد</h3>
+          <button type="button" data-close-modal="quickOdoModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="quickOdoForm" class="space-y-3.5">
+          <div>
+            <label for="quickOdoInput" class="block text-xs font-bold text-slate-700 mb-1">القراءة الجديدة (كم) — تحكم كامل بالزيادة أو النقصان</label>
+            <input id="quickOdoInput" type="number" min="0" step="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-extrabold num-ltr text-right" />
+            <p class="text-[11px] text-slate-400 mt-1">يمكنك كتابة أي قراءة للعداد في أي وقت وسيتم تحديث التنبيهات فوراً.</p>
+            <p id="quickOdoError" class="hidden text-xs font-bold text-rose-600 mt-1.5"></p>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold transition">
+            تحديث العداد
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 5: CAR SETTINGS -->
+    <div id="carSettingsModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">بيانات السيارة</h3>
+          <button type="button" data-close-modal="carSettingsModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="carSettingsForm" class="space-y-3.5">
+          <div>
+            <label for="settingsCarName" class="block text-xs font-bold text-slate-700 mb-1">اسم وموديل السيارة</label>
+            <input id="settingsCarName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="settingsOdometer" class="block text-xs font-bold text-slate-700 mb-1">قراءة العداد الحالية (كم)</label>
+            <input id="settingsOdometer" type="number" min="0" step="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="settingsTankSize" class="block text-xs font-bold text-slate-700 mb-1">سعة التانك (لتر)</label>
+              <input id="settingsTankSize" type="number" min="20" max="150" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+            </div>
+            <div>
+              <label for="settingsPlateNumber" class="block text-xs font-bold text-slate-700 mb-1">رقم اللوحة</label>
+              <input id="settingsPlateNumber" type="text" placeholder="أ ب ج 4829" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="settingsFuelBars" class="block text-xs font-bold text-slate-700 mb-1">عدد شرط البنزين</label>
+              <input id="settingsFuelBars" type="number" min="4" max="20" step="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+            </div>
+            <div>
+              <label for="settingsReserveLiters" class="block text-xs font-bold text-slate-700 mb-1">الاحتياطي باللتر</label>
+              <input id="settingsReserveLiters" type="number" min="2" max="20" step="0.5" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="settingsLicenseStart" class="block text-xs font-bold text-slate-700 mb-1">بداية الترخيص</label>
+              <input id="settingsLicenseStart" type="date" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="settingsLicenseExpiry" class="block text-xs font-bold text-slate-700 mb-1">انتهاء الترخيص</label>
+              <input id="settingsLicenseExpiry" type="date" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="settingsCondition" class="block text-xs font-bold text-slate-700 mb-1">الحالة عند الشراء</label>
+              <select id="settingsCondition" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="new">زيرو</option>
+                <option value="used">مستعملة</option>
+              </select>
+            </div>
+            <div>
+              <label for="settingsPurchaseDate" class="block text-xs font-bold text-slate-700 mb-1">تاريخ الشراء</label>
+              <input id="settingsPurchaseDate" type="date" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-[11px] font-bold" />
+            </div>
+            <div>
+              <label for="settingsPurchaseOdo" class="block text-xs font-bold text-slate-700 mb-1">عداد الشراء</label>
+              <input id="settingsPurchaseOdo" type="number" min="0" step="1" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold num-ltr text-right" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition">
+            حفظ التعديلات
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 6: RESET CONFIRMATION -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-[360px] rounded-3xl p-5 shadow-2xl text-center">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 mb-1">إعادة ضبط البيانات التجريبية؟</h3>
+        <p class="text-xs text-slate-500 mb-4">سيتم مسح أي تفويلات أو صيانات أضفتها والعودة لبيانات النموذج الافتراضية.</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-close-modal="resetConfirmModal" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+          <button id="confirmResetBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">نعم، أعد الضبط</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 7: RENEW LICENSE QUICK MODAL -->
+    <div id="licenseModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[400px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="id-card" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">تحديث موعد رخصة السيارة</h3>
+              <p class="text-[11px] text-slate-500">سننبهك تلقائياً قبل الانتهاء بـ 45 يوم</p>
+            </div>
+          </div>
+          <button type="button" data-close-modal="licenseModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="licenseForm" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="quickLicenseStart" class="block text-xs font-bold text-slate-700 mb-1">بداية الترخيص</label>
+              <input id="quickLicenseStart" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="quickLicenseDate" class="block text-xs font-bold text-slate-700 mb-1">انتهاء الترخيص</label>
+              <input id="quickLicenseDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+          </div>
+          <div>
+            <label for="quickLicenseCost" class="block text-xs font-bold text-slate-700 mb-1">تكلفة التجديد (اختياري — تُضاف لسجل المصاريف)</label>
+            <input id="quickLicenseCost" type="number" min="0" step="50" placeholder="مثلاً 2200" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition">
+            حفظ موعد الرخصة
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 8: PRINTABLE CAR HISTORY REPORT PREVIEW (PDF) -->
+    <div id="printReportModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-2 sm:p-4">
+      <div class="bg-white w-full max-w-[680px] rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-check-2" class="w-5 h-5 text-blue-600"></i>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">معاينة تقرير تاريخ العربية للطباعة (PDF)</h3>
+              <p class="text-[11px] text-slate-500">تقرير رسمي منظم لتوثيق الصيانات والعداد عند البيع</p>
+            </div>
+          </div>
+          <button type="button" data-close-modal="printReportModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-200/70">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div id="printReportPreviewBody" class="p-5 overflow-y-auto flex-1 bg-white"></div>
+
+        <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <button id="downloadReportHtmlBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>تحميل نسخة للطباعة</span>
+          </button>
+          <button id="triggerPrintPdfBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>طباعة / حفظ كـ PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 9: START FRESH WITH MY CAR -->
+    <div id="startFreshModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="car" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">البدء من الصفر بسيارتك</h3>
+              <p class="text-[11px] text-slate-500">يمسح البيانات التجريبية ويضبط التطبيق على عربيتك</p>
+            </div>
+          </div>
+          <button type="button" data-close-modal="startFreshModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="startFreshForm" class="space-y-3.5">
+          <div>
+            <label for="freshCarName" class="block text-xs font-bold text-slate-700 mb-1">اسم وموديل سيارتك</label>
+            <input id="freshCarName" type="text" placeholder="مثلاً: هيونداي إلنترا 2022" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="freshOdometer" class="block text-xs font-bold text-slate-700 mb-1">قراءة العداد الحالية (كم)</label>
+              <input id="freshOdometer" type="number" min="0" step="1" placeholder="مثلاً: 42500" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold num-ltr text-right" />
+            </div>
+            <div>
+              <label for="freshPlateNumber" class="block text-xs font-bold text-slate-700 mb-1">رقم اللوحة (اختياري)</label>
+              <input id="freshPlateNumber" type="text" placeholder="س ص ع 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="freshCondition" class="block text-[11px] font-bold text-slate-700 mb-1">حالة الشراء</label>
+              <select id="freshCondition" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="new">زيرو</option>
+                <option value="used" selected>مستعملة</option>
+              </select>
+            </div>
+            <div>
+              <label for="freshPurchaseDate" class="block text-[11px] font-bold text-slate-700 mb-1">تاريخ الشراء</label>
+              <input id="freshPurchaseDate" type="date" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-[11px] font-bold" />
+            </div>
+            <div>
+              <label for="freshPurchaseOdo" class="block text-[11px] font-bold text-slate-700 mb-1">عداد الشراء</label>
+              <input id="freshPurchaseOdo" type="number" min="0" step="1" placeholder="0" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold num-ltr text-right" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="freshFuelType" class="block text-[11px] font-bold text-slate-700 mb-1">الوقود</label>
+              <select id="freshFuelType" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="بنزين 80">بنزين 80</option>
+                <option value="بنزين 92" selected>بنزين 92</option>
+                <option value="بنزين 95">بنزين 95</option>
+                <option value="غاز طبيعي">غاز طبيعي</option>
+              </select>
+            </div>
+            <div>
+              <label for="freshTankSize" class="block text-[11px] font-bold text-slate-700 mb-1">التانك (لتر)</label>
+              <input id="freshTankSize" type="number" min="20" max="150" value="50" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold num-ltr text-right" />
+            </div>
+            <div>
+              <label for="freshFuelBars" class="block text-[11px] font-bold text-slate-700 mb-1">عدد الشرط</label>
+              <input id="freshFuelBars" type="number" min="4" max="20" value="8" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs font-bold num-ltr text-right" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="freshLicenseStart" class="block text-[11px] font-bold text-slate-700 mb-1">بداية الترخيص</label>
+              <input id="freshLicenseStart" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="freshLicenseExpiry" class="block text-[11px] font-bold text-slate-700 mb-1">انتهاء الترخيص</label>
+              <input id="freshLicenseExpiry" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-3 cursor-pointer">
+            <div>
+              <span class="text-xs font-extrabold text-slate-800 block">إضافة جدول الصيانات الأساسية تلقائياً</span>
+              <span class="text-[11px] text-slate-500">يضبط الزيت والفلاتر والفرامل بدءاً من عدادك الحالي</span>
+            </div>
+            <input id="freshIncludeMaint" type="checkbox" checked class="w-5 h-5 accent-emerald-600 rounded" />
+          </label>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md transition">
+            بدء المتابعة بسيارتي الآن
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 10: DAILY ODOMETER CHECK-IN -->
+    <div id="dailyOdoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[400px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">تسجيل العداد اليومي</h3>
+              <p class="text-[11px] text-slate-500">لحساب المسافة اليومية والأسبوعية والسنوية</p>
+            </div>
+          </div>
+          <button type="button" data-close-modal="dailyOdoModal" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="dailyOdoForm" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="dailyOdoDate" class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+              <input id="dailyOdoDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="dailyOdoVal" class="block text-xs font-bold text-slate-700 mb-1">قراءة العداد (كم)</label>
+              <input id="dailyOdoVal" type="number" min="0" step="1" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold num-ltr text-right" />
+            </div>
+          </div>
+          <div id="dailyOdoPreview" class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-xs text-indigo-900 font-bold"></div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition">
+            حفظ قراءة اليوم
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print-Only Container -->
+  <div id="printOnlySheet" dir="rtl"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'car_tracker_mvp_v3';
+
+      const DEFAULT_FUEL_PRICES = {
+        'بنزين 80': 13.75,
+        'بنزين 92': 15.25,
+        'بنزين 95': 17.0,
+        'غاز طبيعي': 7.0
+      };
+
+      function buildStandardMaintenance(currentOdo, dateStr) {
+        const snap = (interval) => Math.floor(Math.max(0, currentOdo) / interval) * interval;
+        return [
+          { id: 'm0', name: 'صيانة الـ 1,000 كم (فحص وتربيط مبدئي)', intervalKm: 1000, lastOdo: 0, lastDate: dateStr, isOneTime: true, completedOnce: currentOdo >= 1000 },
+          { id: 'm1', name: 'تغيير زيت الموتور وفلتر الزيت', intervalKm: 10000, lastOdo: snap(10000), lastDate: dateStr, isOneTime: false },
+          { id: 'm2', name: 'تدوير الكاوتش وضبط الزوايا', intervalKm: 10000, lastOdo: snap(10000), lastDate: dateStr, isOneTime: false },
+          { id: 'm3', name: 'تغيير فلتر الهواء وفلتر التكييف', intervalKm: 20000, lastOdo: snap(20000), lastDate: dateStr, isOneTime: false },
+          { id: 'm4', name: 'فحص وتغيير تيل الفرامل', intervalKm: 30000, lastOdo: snap(30000), lastDate: dateStr, isOneTime: false },
+          { id: 'm5', name: 'تغيير البوجيهات وفلتر البنزين', intervalKm: 40000, lastOdo: snap(40000), lastDate: dateStr, isOneTime: false },
+          { id: 'm6', name: 'تغيير زيت الفتيس وسير المجموعة', intervalKm: 60000, lastOdo: snap(60000), lastDate: dateStr, isOneTime: false }
+        ];
+      }
+
+      function createDefaultState() {
+        return {
+          car: {
+            name: 'تويوتا كورولا 2021',
+            plateNumber: 'أ ب ج 4829',
+            odometer: 84620,
+            tankSize: 50,
+            fuelBarsTotal: 8,
+            reserveLiters: 7,
+            currentBars: 5,
+            dashRangeKm: 390,
+            preferredFuel: 'بنزين 92',
+            licenseStart: '2026-01-10',
+            licenseExpiry: '2027-01-10',
+            purchaseDate: '2024-06-15',
+            purchaseCondition: 'used',
+            purchaseOdometer: 62000
+          },
+          fuelPrices: { ...DEFAULT_FUEL_PRICES },
+          dailyLogs: [
+            { id: 'd0', date: '2026-01-05', odometer: 69400 },
+            { id: 'd1', date: '2026-12-01', odometer: 83980 },
+            { id: 'd2', date: '2026-12-09', odometer: 84340 },
+            { id: 'd3', date: '2026-12-11', odometer: 84435 },
+            { id: 'd4', date: '2026-12-13', odometer: 84515 },
+            { id: 'd5', date: '2026-12-14', odometer: 84572 },
+            { id: 'd6', date: '2026-12-15', odometer: 84620 }
+          ],
+          fillups: [
+            { id: 'f1', date: '2026-10-20', odometer: 82540, liters: 40.0, pricePerLiter: 15.25, cost: 610, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerKmPerL: 13.8 },
+            { id: 'f2', date: '2026-11-01', odometer: 83080, liters: 41.5, pricePerLiter: 15.25, cost: 633, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'مختلط', tripComputerKmPerL: 14.1 },
+            { id: 'f3', date: '2026-11-14', odometer: 83600, liters: 40.8, pricePerLiter: 15.25, cost: 622, fuelType: 'بنزين 92', fullTank: true, station: 'شيل', drivingMode: 'مدينة', tripComputerKmPerL: 13.9 },
+            { id: 'f4', date: '2026-11-27', odometer: 84110, liters: 41.0, pricePerLiter: 15.25, cost: 625, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerKmPerL: 13.7 },
+            { id: 'f5', date: '2026-12-09', odometer: 84620, liters: 39.8, pricePerLiter: 15.25, cost: 607, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'سفر', tripComputerKmPerL: 14.0 }
+          ],
+          maintenance: [
+            { id: 'm0', name: 'صيانة الـ 1,000 كم (فحص وتربيط مبدئي)', intervalKm: 1000, lastOdo: 0, lastDate: '2021-05-10', isOneTime: true, completedOnce: true },
+            { id: 'm1', name: 'تغيير زيت الموتور وفلتر الزيت', intervalKm: 10000, lastOdo: 80000, lastDate: '2026-09-12', isOneTime: false },
+            { id: 'm2', name: 'تدوير الكاوتش وضبط الزوايا', intervalKm: 10000, lastOdo: 80000, lastDate: '2026-09-12', isOneTime: false },
+            { id: 'm3', name: 'تغيير فلتر الهواء وفلتر التكييف', intervalKm: 20000, lastOdo: 80000, lastDate: '2026-09-12', isOneTime: false },
+            { id: 'm4', name: 'فحص وتغيير تيل الفرامل', intervalKm: 30000, lastOdo: 60000, lastDate: '2025-11-10', isOneTime: false },
+            { id: 'm5', name: 'تغيير البوجيهات وفلتر البنزين', intervalKm: 40000, lastOdo: 80000, lastDate: '2026-09-12', isOneTime: false },
+            { id: 'm6', name: 'تغيير زيت الفتيس وسير المجموعة', intervalKm: 60000, lastOdo: 60000, lastDate: '2025-11-10', isOneTime: false }
+          ],
+          maintenanceLogs: [
+            { id: 'ml1', name: 'صيانة الـ 80,000 كم (زيت + فلاتر + بوجيهات)', date: '2026-09-12', odometer: 80000, cost: 3450 },
+            { id: 'ml2', name: 'صيانة الـ 60,000 كم (زيت فتيس + تيل فرامل)', date: '2025-11-10', odometer: 60000, cost: 5200 }
+          ]
+        };
+      }
+
+      let state = loadState();
+      let currentTab = 'dashboard';
+      let currentMaintFilter = 'all';
+      let selectedFuelType = state.car.preferredFuel || 'بنزين 92';
+      let consumptionChartInstance = null;
+      let expenseChartInstance = null;
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.car && Array.isArray(parsed.fillups) && Array.isArray(parsed.maintenance)) {
+              if (!parsed.car.licenseStart) parsed.car.licenseStart = '2026-01-10';
+              if (!parsed.car.licenseExpiry) parsed.car.licenseExpiry = '2027-01-10';
+              if (!parsed.car.plateNumber) parsed.car.plateNumber = 'أ ب ج 4829';
+              if (!parsed.car.fuelBarsTotal) parsed.car.fuelBarsTotal = 8;
+              if (parsed.car.reserveLiters === undefined) parsed.car.reserveLiters = 7;
+              if (parsed.car.currentBars === undefined) parsed.car.currentBars = 5;
+              if (parsed.car.dashRangeKm === undefined) parsed.car.dashRangeKm = 390;
+              if (!parsed.car.purchaseCondition) parsed.car.purchaseCondition = 'used';
+              if (!parsed.car.purchaseDate) parsed.car.purchaseDate = '2024-06-15';
+              if (parsed.car.purchaseOdometer === undefined) parsed.car.purchaseOdometer = 0;
+              if (!Array.isArray(parsed.dailyLogs)) parsed.dailyLogs = [];
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createDefaultState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function formatNum(n, decimals = 0) {
+        if (typeof n !== 'number' || !isFinite(n)) return '--';
+        return n.toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMessage').textContent = msg;
+        toast.classList.remove('hidden', 'toast-enter');
+        void toast.offsetWidth;
+        toast.classList.add('toast-enter');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+
+      // Compute fill-up metrics chronologically
+      function computeFuelAnalytics() {
+        const sorted = [...state.fillups].sort((a, b) => a.odometer - b.odometer);
+        const enriched = [];
+        let pendingLiters = 0;
+        let lastFullOdo = null;
+
+        for (let i = 0; i < sorted.length; i++) {
+          const f = sorted[i];
+          const prev = i > 0 ? sorted[i - 1] : null;
+          const distSincePrev = prev ? Math.max(0, f.odometer - prev.odometer) : null;
+          let kmPerLiter = null;
+          let litersPer100 = null;
+          let costPerKm = null;
+
+          if (i === 0) {
+            if (f.fullTank) lastFullOdo = f.odometer;
+          } else {
+            if (f.fullTank && lastFullOdo !== null) {
+              const totalDist = f.odometer - lastFullOdo;
+              const totalLitersUsed = pendingLiters + f.liters;
+              if (totalDist > 0 && totalLitersUsed > 0) {
+                kmPerLiter = totalDist / totalLitersUsed;
+                litersPer100 = (totalLitersUsed / totalDist) * 100;
+                costPerKm = (f.pricePerLiter) / kmPerLiter;
+              }
+              lastFullOdo = f.odometer;
+              pendingLiters = 0;
+            } else if (f.fullTank && lastFullOdo === null) {
+              lastFullOdo = f.odometer;
+              pendingLiters = 0;
+            } else {
+              pendingLiters += f.liters;
+            }
+          }
+
+          enriched.push({
+            ...f,
+            distSincePrev,
+            kmPerLiter,
+            litersPer100,
+            costPerKm
+          });
+        }
+
+        const validRates = enriched.filter(x => x.kmPerLiter !== null);
+        const avgKmPerL = validRates.length
+          ? validRates.reduce((acc, x) => acc + x.kmPerLiter, 0) / validRates.length
+          : null;
+        const avgLPer100 = avgKmPerL ? (100 / avgKmPerL) : null;
+        const avgCostPerKm = validRates.length
+          ? validRates.reduce((acc, x) => acc + x.costPerKm, 0) / validRates.length
+          : null;
+
+        const totalFuelCost = sorted.reduce((acc, x) => acc + x.cost, 0);
+        const totalLiters = sorted.reduce((acc, x) => acc + x.liters, 0);
+        const totalTrackedKm = sorted.length >= 2
+          ? Math.max(0, sorted[sorted.length - 1].odometer - sorted[0].odometer)
+          : 0;
+        const totalMaintCost = state.maintenanceLogs.reduce((acc, x) => acc + x.cost, 0);
+
+        const lastRecord = enriched.length ? enriched[enriched.length - 1] : null;
+        const bestRate = validRates.length ? Math.max(...validRates.map(x => x.kmPerLiter)) : null;
+
+        // Check anomaly: if latest full-tank rate dropped >15% vs previous average
+        let anomaly = null;
+        if (validRates.length >= 2) {
+          const latest = validRates[validRates.length - 1];
+          const earlier = validRates.slice(0, -1);
+          const earlierAvg = earlier.reduce((s, x) => s + x.kmPerLiter, 0) / earlier.length;
+          const dropPct = ((earlierAvg - latest.kmPerLiter) / earlierAvg) * 100;
+          if (dropPct >= 15) {
+            anomaly = {
+              dropPct: Math.round(dropPct),
+              latestRate: latest.kmPerLiter,
+              earlierAvg
+            };
+          }
+        }
+
+        return {
+          enrichedDesc: [...enriched].reverse(),
+          validRates,
+          avgKmPerL,
+          avgLPer100,
+          avgCostPerKm,
+          totalFuelCost,
+          totalLiters,
+          totalTrackedKm,
+          totalMaintCost,
+          lastRecord,
+          bestRate,
+          anomaly
+        };
+      }
+
+      function computeMaintenanceList() {
+        return state.maintenance.map(item => {
+          if (item.isOneTime && item.completedOnce) {
+            return {
+              ...item,
+              driven: item.intervalKm,
+              remaining: 999999,
+              pct: 100,
+              status: 'done'
+            };
+          }
+          const driven = Math.max(0, state.car.odometer - item.lastOdo);
+          const remaining = item.intervalKm - driven;
+          const pct = Math.min(100, Math.round((driven / item.intervalKm) * 100));
+          let status = 'ok';
+          if (remaining <= 0) status = 'overdue';
+          else if (remaining <= Math.max(500, item.intervalKm * 0.12)) status = 'soon';
+          return { ...item, driven, remaining, pct, status };
+        }).sort((a, b) => a.remaining - b.remaining);
+      }
+
+      function computeLicenseStatus() {
+        const startStr = state.car.licenseStart || '2026-01-10';
+        const expiryStr = state.car.licenseExpiry || '2027-01-10';
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const startDate = new Date(startStr + 'T00:00:00');
+        const expDate = new Date(expiryStr + 'T00:00:00');
+        const diffMs = expDate.getTime() - today.getTime();
+        const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+        const totalDays = Math.max(1, Math.ceil((expDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
+        const elapsedDays = Math.max(0, Math.min(totalDays, totalDays - daysLeft));
+        const pct = Math.min(100, Math.max(0, Math.round((elapsedDays / totalDays) * 100)));
+        let status = 'ok';
+        if (daysLeft <= 0) status = 'expired';
+        else if (daysLeft <= 45) status = 'soon';
+        return { startStr, expiryStr, daysLeft, totalDays, pct, status };
+      }
+
+      function computeDistanceStats() {
+        const pointsMap = new Map();
+        (state.dailyLogs || []).forEach(d => {
+          if (d && d.date && typeof d.odometer === 'number') {
+            pointsMap.set(d.date, Math.max(pointsMap.get(d.date) || 0, d.odometer));
+          }
+        });
+        (state.fillups || []).forEach(f => {
+          if (f && f.date && typeof f.odometer === 'number') {
+            pointsMap.set(f.date, Math.max(pointsMap.get(f.date) || 0, f.odometer));
+          }
+        });
+        const points = [...pointsMap.entries()]
+          .map(([date, odometer]) => ({ date, odometer }))
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        if (points.length === 0) {
+          return { day: 0, week: 0, month: 0, year: 0, latestPoint: null };
+        }
+
+        const latest = points[points.length - 1];
+        const refDate = new Date(latest.date + 'T00:00:00');
+        const currentOdo = Math.max(state.car.odometer, latest.odometer);
+
+        function distSinceDays(daysBack) {
+          const cutoff = new Date(refDate);
+          cutoff.setDate(cutoff.getDate() - daysBack);
+          const cutoffStr = cutoff.toISOString().slice(0, 10);
+          let base = null;
+          for (let i = 0; i < points.length; i++) {
+            if (points[i].date <= cutoffStr) base = points[i];
+          }
+          if (!base) base = points[0];
+          return Math.max(0, currentOdo - base.odometer);
+        }
+
+        const prevPoint = points.length >= 2 ? points[points.length - 2] : null;
+        const dayDist = prevPoint ? Math.max(0, latest.odometer - prevPoint.odometer) : 0;
+        const weekDist = distSinceDays(7);
+        const monthDist = distSinceDays(30);
+        const yearDist = distSinceDays(365);
+
+        return { day: dayDist, week: weekDist, month: monthDist, year: yearDist, latestPoint: latest };
+      }
+
+      function renderLicenseCards() {
+        const lic = computeLicenseStatus();
+        const dashCard = document.getElementById('dashLicenseCard');
+        const maintCard = document.getElementById('maintLicenseCard');
+
+        const isExpired = lic.status === 'expired';
+        const isSoon = lic.status === 'soon';
+
+        const cardStyle = isExpired
+          ? 'bg-rose-50 border-rose-200 text-rose-950'
+          : isSoon
+            ? 'bg-amber-50 border-amber-200 text-amber-950'
+            : 'bg-emerald-50/70 border-emerald-200 text-emerald-950';
+
+        const iconBg = isExpired
+          ? 'bg-rose-100 text-rose-600'
+          : isSoon
+            ? 'bg-amber-100 text-amber-600'
+            : 'bg-emerald-100 text-emerald-600';
+
+        const statusHeadline = isExpired
+          ? `رخصة السيارة منتهية منذ ${formatNum(Math.abs(lic.daysLeft))} يوم!`
+          : isSoon
+            ? `تنبيه تجديد الرخصة: باقي ${formatNum(lic.daysLeft)} يوم`
+            : `رخصة السيارة سارية (باقي ${formatNum(lic.daysLeft)} يوم)`;
+
+        const badgeCls = isExpired
+          ? 'bg-rose-100 text-rose-700 border-rose-200'
+          : isSoon
+            ? 'bg-amber-100 text-amber-700 border-amber-200'
+            : 'bg-emerald-100 text-emerald-700 border-emerald-200';
+
+        const licBarColor = isExpired ? 'bg-rose-500' : isSoon ? 'bg-amber-500' : 'bg-emerald-500';
+
+        if (dashCard) {
+          dashCard.className = `rounded-2xl p-3.5 border shadow-sm space-y-2.5 ${cardStyle}`;
+          dashCard.innerHTML = `
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl ${iconBg} flex items-center justify-center shrink-0">
+                  <i data-lucide="id-card" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-extrabold">${statusHeadline}</p>
+                  <p class="text-[11px] opacity-80">بداية <span class="num-ltr font-bold">${lic.startStr}</span> ← انتهاء <span class="num-ltr font-bold">${lic.expiryStr}</span></p>
+                </div>
+              </div>
+              <button type="button" data-open-license="1" class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-800 text-[11px] font-extrabold border border-slate-200/80 shrink-0 transition">
+                تحديث
+              </button>
+            </div>
+            <div class="w-full h-1.5 bg-white/70 rounded-full overflow-hidden">
+              <div class="h-full ${licBarColor} rounded-full transition-all duration-300" style="width: ${lic.pct}%"></div>
+            </div>
+          `;
+        }
+
+        if (maintCard) {
+          maintCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl ${iconBg} flex items-center justify-center shrink-0">
+                  <i data-lucide="id-card" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">تجديد رخصة السيارة</h3>
+                  <p class="text-[11px] text-slate-500">الانتهاء: <span class="num-ltr font-bold text-slate-700">${lic.expiryStr}</span></p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeCls}">
+                  ${isExpired ? 'منتهية' : `باقي ${formatNum(lic.daysLeft)} يوم`}
+                </span>
+                <button type="button" data-open-license="1" class="text-[11px] font-extrabold text-blue-600 hover:underline">
+                  تسجيل التجديد
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function buildCarHistoryReportHtml() {
+        const fuelStats = computeFuelAnalytics();
+        const maintList = computeMaintenanceList();
+        const lic = computeLicenseStatus();
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const totalAll = fuelStats.totalFuelCost + fuelStats.totalMaintCost;
+
+        const maintLogsRows = state.maintenanceLogs.length
+          ? [...state.maintenanceLogs].reverse().map(log => `
+              <tr class="border-b border-slate-200">
+                <td class="py-2 px-3 font-bold text-slate-900">${log.name}</td>
+                <td class="py-2 px-3 text-slate-600 num-ltr">${log.date}</td>
+                <td class="py-2 px-3 text-slate-700 num-ltr">${formatNum(log.odometer)} كم</td>
+                <td class="py-2 px-3 font-bold text-slate-900 num-ltr">${formatNum(log.cost)} ج.م</td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="4" class="py-3 px-3 text-center text-slate-400">لا توجد سجلات صيانة منفذة بعد</td></tr>';
+
+        const scheduleRows = maintList.map(m => {
+          const remText = m.status === 'done'
+            ? 'مكتملة ✓'
+            : m.remaining <= 0
+              ? `متأخرة بـ ${formatNum(Math.abs(m.remaining))} كم`
+              : `باقي ${formatNum(m.remaining)} كم`;
+          const statusColor = m.status === 'done' ? 'text-slate-500' : m.status === 'overdue' ? 'text-rose-700' : m.status === 'soon' ? 'text-amber-700' : 'text-emerald-700';
+          return `
+            <tr class="border-b border-slate-200">
+              <td class="py-2 px-3 font-bold text-slate-900">${m.name}</td>
+              <td class="py-2 px-3 text-slate-600 num-ltr">${formatNum(m.lastOdo)} كم</td>
+              <td class="py-2 px-3 text-slate-600 num-ltr">${formatNum(m.lastOdo + m.intervalKm)} كم</td>
+              <td class="py-2 px-3 font-bold ${statusColor}">${remText}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const fuelRows = fuelStats.enrichedDesc.slice(0, 8).map(f => `
+          <tr class="border-b border-slate-200">
+            <td class="py-2 px-3 text-slate-600 num-ltr">${f.date}</td>
+            <td class="py-2 px-3 text-slate-800 font-bold num-ltr">${formatNum(f.odometer)}</td>
+            <td class="py-2 px-3 text-slate-600">${f.fuelType}</td>
+            <td class="py-2 px-3 text-slate-700 num-ltr">${formatNum(f.liters, 1)} لتر</td>
+            <td class="py-2 px-3 font-bold text-slate-900 num-ltr">${formatNum(f.cost)} ج.م</td>
+            <td class="py-2 px-3 font-bold text-emerald-700 num-ltr">${f.kmPerLiter ? formatNum(f.kmPerLiter, 1) + ' كم/لتر' : '--'}</td>
+          </tr>
+        `).join('');
+
+        return `
+          <div class="space-y-5 text-slate-900" dir="rtl">
+            <div class="border-b-2 border-slate-900 pb-4 flex items-start justify-between gap-4">
+              <div>
+                <p class="text-[11px] font-bold text-blue-700 uppercase tracking-wide">شهادة توثيق الصيانة والاستهلاك</p>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">تقرير تاريخ السيارة — ${state.car.name}</h2>
+                <p class="text-xs text-slate-500 mt-1">رقم اللوحة: <strong class="text-slate-800">${state.car.plateNumber || 'غير مسجل'}</strong> • تاريخ إصدار التقرير: <span class="num-ltr font-bold">${todayStr}</span></p>
+              </div>
+              <div class="text-left bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200 shrink-0">
+                <span class="text-[10px] text-slate-500 block">قراءة العداد الموثقة</span>
+                <strong class="text-lg font-extrabold text-slate-900 num-ltr">${formatNum(state.car.odometer)} كم</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <span class="text-[11px] text-slate-500 block">متوسط الاستهلاك</span>
+                <strong class="text-sm font-extrabold text-blue-700 num-ltr">${fuelStats.avgKmPerL ? formatNum(fuelStats.avgKmPerL, 1) + ' كم/لتر' : '--'}</strong>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <span class="text-[11px] text-slate-500 block">تكلفة الكيلو (وقود)</span>
+                <strong class="text-sm font-extrabold text-slate-900 num-ltr">${fuelStats.avgCostPerKm ? formatNum(fuelStats.avgCostPerKm, 2) + ' ج.م' : '--'}</strong>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <span class="text-[11px] text-slate-500 block">إجمالي المصاريف</span>
+                <strong class="text-sm font-extrabold text-slate-900 num-ltr">${formatNum(totalAll)} ج.م</strong>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <span class="text-[11px] text-slate-500 block">انتهاء الرخصة</span>
+                <strong class="text-sm font-extrabold ${lic.status === 'expired' ? 'text-rose-700' : 'text-slate-900'} num-ltr">${lic.expiryStr}</strong>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900 bg-slate-100 px-3 py-2 rounded-lg mb-2">1. سجل الصيانات المنفذة</h3>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-xs text-right">
+                  <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2 px-3 font-bold">بند الصيانة</th>
+                      <th class="py-2 px-3 font-bold">التاريخ</th>
+                      <th class="py-2 px-3 font-bold">العداد</th>
+                      <th class="py-2 px-3 font-bold">التكلفة</th>
+                    </tr>
+                  </thead>
+                  <tbody>${maintLogsRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900 bg-slate-100 px-3 py-2 rounded-lg mb-2">2. حالة الصيانات الدورية الحالية</h3>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-xs text-right">
+                  <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2 px-3 font-bold">البند</th>
+                      <th class="py-2 px-3 font-bold">آخر صيانة</th>
+                      <th class="py-2 px-3 font-bold">الموعد القادم</th>
+                      <th class="py-2 px-3 font-bold">الحالة</th>
+                    </tr>
+                  </thead>
+                  <tbody>${scheduleRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900 bg-slate-100 px-3 py-2 rounded-lg mb-2">3. أحدث سجلات التفويل واستهلاك الوقود</h3>
+              <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-xs text-right">
+                  <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2 px-3 font-bold">التاريخ</th>
+                      <th class="py-2 px-3 font-bold">العداد</th>
+                      <th class="py-2 px-3 font-bold">النوع</th>
+                      <th class="py-2 px-3 font-bold">الكمية</th>
+                      <th class="py-2 px-3 font-bold">المبلغ</th>
+                      <th class="py-2 px-3 font-bold">الاستهلاك</th>
+                    </tr>
+                  </thead>
+                  <tbody>${fuelRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 text-center pt-2 border-t border-slate-200">
+              تم إنشاء هذا التقرير تلقائياً عبر تطبيق مساعد سيارتي لتوثيق حالة السيارة وقت الفحص أو البيع.
+            </p>
+          </div>
+        `;
+      }
+
+      function renderHeader() {
+        document.getElementById('headerCarName').textContent = state.car.name;
+        document.getElementById('headerOdometer').textContent = formatNum(state.car.odometer);
+      }
+
+      function renderDashboard() {
+        const fuelStats = computeFuelAnalytics();
+        const maintList = computeMaintenanceList();
+        renderLicenseCards();
+
+        document.getElementById('kpiAvgKmPerL').textContent = fuelStats.avgKmPerL ? formatNum(fuelStats.avgKmPerL, 1) : '--';
+        document.getElementById('kpiLPer100').textContent = fuelStats.avgLPer100 ? formatNum(fuelStats.avgLPer100, 1) : '--';
+        document.getElementById('kpiLastTankKm').textContent =
+          fuelStats.lastRecord && fuelStats.lastRecord.distSincePrev !== null
+            ? formatNum(fuelStats.lastRecord.distSincePrev)
+            : '--';
+        document.getElementById('kpiLastTankRate').textContent =
+          fuelStats.lastRecord && fuelStats.lastRecord.kmPerLiter !== null
+            ? formatNum(fuelStats.lastRecord.kmPerLiter, 1)
+            : '--';
+        document.getElementById('kpiCostPerKm').textContent =
+          fuelStats.avgCostPerKm ? formatNum(fuelStats.avgCostPerKm, 2) : '--';
+        document.getElementById('kpiTotalSpend').textContent =
+          formatNum(fuelStats.totalFuelCost + fuelStats.totalMaintCost);
+
+        // Anomaly banner
+        const anomalyBanner = document.getElementById('anomalyBanner');
+        if (fuelStats.anomaly) {
+          anomalyBanner.classList.remove('hidden');
+          document.getElementById('anomalyText').textContent =
+            `آخر تفويلة حققت ${formatNum(fuelStats.anomaly.latestRate, 1)} كم/لتر مقارنة بمتوسطك المعتاد (${formatNum(fuelStats.anomaly.earlierAvg, 1)} كم/لتر) — انخفاض بنسبة ${fuelStats.anomaly.dropPct}%. يُنصح بفحص ضغط الإطارات وفلتر الهواء.`;
+        } else {
+          anomalyBanner.classList.add('hidden');
+        }
+
+        // Render Daily / Weekly / Monthly / Yearly distances
+        const distStats = computeDistanceStats();
+        document.getElementById('distDay').textContent = formatNum(distStats.day);
+        document.getElementById('distWeek').textContent = formatNum(distStats.week);
+        document.getElementById('distMonth').textContent = formatNum(distStats.month);
+        document.getElementById('distYear').textContent = formatNum(distStats.year);
+
+        const condLabel = state.car.purchaseCondition === 'new' ? 'زيرو' : 'مستعملة';
+        const ownedKm = Math.max(0, state.car.odometer - (state.car.purchaseOdometer || 0));
+        document.getElementById('dashOwnershipSummary').innerHTML = `
+          <span>حالة الشراء: <strong class="text-slate-900">${condLabel}</strong> (${state.car.purchaseDate || '--'})</span>
+          <span>قطعت بها: <strong class="text-blue-700 num-ltr">${formatNum(ownedKm)}</strong> كم</span>
+        `;
+
+        // Render Fuel Gauge Bars & Trip Computer Reality Check
+        const totalBars = Math.max(4, Number(state.car.fuelBarsTotal) || 8);
+        const curBars = Math.min(totalBars, Math.max(0, Number(state.car.currentBars) || 0));
+        const tankSize = Math.max(20, Number(state.car.tankSize) || 50);
+        const reserveL = Math.min(tankSize * 0.4, Math.max(0, Number(state.car.reserveLiters) || 7));
+        const usableTank = Math.max(10, tankSize - reserveL);
+        const litersPerBar = usableTank / totalBars;
+        const avgRate = fuelStats.avgKmPerL || 12.0;
+        const kmPerBar = litersPerBar * avgRate;
+        const realLitersLeft = curBars * litersPerBar;
+        const realRangeKm = Math.round(realLitersLeft * avgRate);
+
+        document.getElementById('fuelBarUnitLabel').textContent = `الشرطة ≈ ${formatNum(litersPerBar, 1)} لتر (${formatNum(kmPerBar, 0)} كم)`;
+        document.getElementById('fuelBarsCountText').textContent = `${curBars} من ${totalBars} شرط`;
+
+        const barsContainer = document.getElementById('fuelBarsInteractive');
+        barsContainer.innerHTML = Array.from({ length: totalBars }, (_, idx) => {
+          const barNum = idx + 1;
+          const active = barNum <= curBars;
+          const colorCls = !active
+            ? 'bg-slate-200 hover:bg-slate-300'
+            : barNum <= 2
+              ? 'bg-rose-500'
+              : barNum <= Math.ceil(totalBars * 0.45)
+                ? 'bg-amber-500'
+                : 'bg-blue-600';
+          return `<button type="button" data-set-bar="${barNum}" class="flex-1 h-6 rounded-md ${colorCls} transition" title="${barNum} شرط"></button>`;
+        }).join('');
+
+        const dashRangeInput = document.getElementById('dashRangeInput');
+        if (document.activeElement !== dashRangeInput) {
+          dashRangeInput.value = state.car.dashRangeKm !== undefined ? state.car.dashRangeKm : realRangeKm;
+        }
+        const dashRangeVal = Number(dashRangeInput.value) || 0;
+        document.getElementById('realRangeKm').textContent = formatNum(realRangeKm);
+        document.getElementById('realLitersLeft').textContent = formatNum(realLitersLeft, 1);
+
+        const rangeVerdictEl = document.getElementById('rangeRealityVerdict');
+        if (dashRangeVal <= 0 || realRangeKm <= 0) {
+          rangeVerdictEl.className = 'text-[11px] font-bold rounded-lg px-2.5 py-2 bg-slate-100 text-slate-600';
+          rangeVerdictEl.textContent = 'اكتب رقم الكيلومترات المتبقية الظاهر على العداد لمقارنته بالواقع.';
+        } else {
+          const diffKm = dashRangeVal - realRangeKm;
+          const diffPct = Math.round((diffKm / realRangeKm) * 100);
+          if (Math.abs(diffPct) <= 10) {
+            rangeVerdictEl.className = 'text-[11px] font-bold rounded-lg px-2.5 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+            rangeVerdictEl.textContent = `✓ عداد الكيلومترات المتبقية واقعي ودقيق (فارق ${Math.abs(diffKm)} كم فقط).`;
+          } else if (diffKm > 0) {
+            rangeVerdictEl.className = 'text-[11px] font-bold rounded-lg px-2.5 py-2 bg-amber-50 text-amber-900 border border-amber-200';
+            rangeVerdictEl.textContent = `⚠ العداد متفائل بـ +${formatNum(diffKm)} كم (${diffPct}%) عن الواقع — احسب حسابك على ${formatNum(realRangeKm)} كم قبل اللمبة.`;
+          } else {
+            rangeVerdictEl.className = 'text-[11px] font-bold rounded-lg px-2.5 py-2 bg-blue-50 text-blue-800 border border-blue-200';
+            rangeVerdictEl.textContent = `✓ عداد سيارتك متحفظ (يعطيك أمان إضافي حوالي ${formatNum(Math.abs(diffKm))} كم فوق الرقم الظاهر).`;
+          }
+        }
+
+        // Trip Computer Avg vs Actual Avg Verdict
+        const tripBox = document.getElementById('tripComputerVerdictBox');
+        const withComp = fuelStats.validRates.filter(f => f.tripComputerKmPerL && f.tripComputerKmPerL > 0);
+        if (withComp.length === 0) {
+          tripBox.className = 'text-[11px] rounded-xl px-3 py-2.5 border bg-slate-50 border-slate-200 text-slate-600';
+          tripBox.innerHTML = 'سجّل <strong>متوسط كمبيوتر السيارة</strong> عند التفويلة الجاية لنقارن مدى واقعيته باستهلاكك الفعلي.';
+        } else {
+          const avgComp = withComp.reduce((s, f) => s + f.tripComputerKmPerL, 0) / withComp.length;
+          const avgReal = withComp.reduce((s, f) => s + f.kmPerLiter, 0) / withComp.length;
+          const biasPct = Math.round(((avgComp - avgReal) / avgReal) * 100);
+          if (Math.abs(biasPct) <= 5) {
+            tripBox.className = 'text-[11px] rounded-xl px-3 py-2.5 border bg-emerald-50 border-emerald-200 text-emerald-900';
+            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> دقيق جداً ✓ — الكمبيوتر يعرض <span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span> والفعلي <span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span> كم/لتر.`;
+          } else if (biasPct > 5) {
+            tripBox.className = 'text-[11px] rounded-xl px-3 py-2.5 border bg-amber-50 border-amber-200 text-amber-950';
+            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> متفائل بنسبة <span class="num-ltr font-extrabold">+${biasPct}%</span> — يعرض <span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span> كم/لتر بينما الاستهلاك الحقيقي <span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span> كم/لتر.`;
+          } else {
+            tripBox.className = 'text-[11px] rounded-xl px-3 py-2.5 border bg-blue-50 border-blue-200 text-blue-950';
+            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> متحفظ بنسبة <span class="num-ltr font-extrabold">${Math.abs(biasPct)}%</span> — استهلاكك الحقيقي (<span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span>) أفضل من رقم الكمبيوتر (<span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span>).`;
+          }
+        }
+
+        // Next maintenance card
+        const dashNextMaint = document.getElementById('dashNextMaint');
+        const activeMaintList = maintList.filter(m => m.status !== 'done');
+        if (activeMaintList.length === 0) {
+          dashNextMaint.innerHTML = '<p class="text-xs text-slate-400">كل الصيانات المضافة مكتملة حالياً.</p>';
+        } else {
+          const top = activeMaintList[0];
+          const barColor = top.status === 'overdue' ? 'bg-rose-500' : top.status === 'soon' ? 'bg-amber-500' : 'bg-emerald-500';
+          const badgeCls = top.status === 'overdue'
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : top.status === 'soon'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          const statusLabel = top.remaining <= 0
+            ? `متأخرة بـ ${formatNum(Math.abs(top.remaining))} كم`
+            : `باقي ${formatNum(top.remaining)} كم`;
+
+          dashNextMaint.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div>
+                <p class="text-sm font-bold text-slate-900">${top.name}</p>
+                <p class="text-[11px] text-slate-500">الموعد عند عداد <span class="num-ltr font-bold">${formatNum(top.lastOdo + top.intervalKm)}</span> كم</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeCls} shrink-0">${statusLabel}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${top.pct}%"></div>
+            </div>
+            <button type="button" data-done-maint="${top.id}" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              تسجيل إتمام الصيانة الآن
+            </button>
+          `;
+        }
+
+        // Last fill-up card
+        const dashLastFuel = document.getElementById('dashLastFuel');
+        if (!fuelStats.lastRecord) {
+          dashLastFuel.innerHTML = '<p class="text-xs text-slate-400">سجّل أول تفويلة لتبدأ الحسابات تلقائياً.</p>';
+        } else {
+          const lf = fuelStats.lastRecord;
+          dashLastFuel.innerHTML = `
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold">${lf.fuelType}</span>
+              <span class="text-slate-400 num-ltr">${lf.date}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 text-center">
+              <div>
+                <span class="text-[11px] text-slate-400 block">المبلغ</span>
+                <strong class="text-xs font-extrabold text-slate-900"><span class="num-ltr">${formatNum(lf.cost)}</span> ج.م</strong>
+              </div>
+              <div class="border-x border-slate-200/70">
+                <span class="text-[11px] text-slate-400 block">الكمية</span>
+                <strong class="text-xs font-extrabold text-slate-900"><span class="num-ltr">${formatNum(lf.liters, 1)}</span> لتر</strong>
+              </div>
+              <div>
+                <span class="text-[11px] text-slate-400 block">العداد</span>
+                <strong class="text-xs font-extrabold text-slate-900 num-ltr">${formatNum(lf.odometer)}</strong>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderFuelTab() {
+        const stats = computeFuelAnalytics();
+        document.getElementById('fuelSummaryCount').textContent = formatNum(state.fillups.length);
+        document.getElementById('fuelSummaryLiters').textContent = formatNum(stats.totalLiters, 1);
+        document.getElementById('fuelSummaryCost').textContent = formatNum(stats.totalFuelCost) + ' ج.م';
+
+        const container = document.getElementById('fuelListContainer');
+        if (stats.enrichedDesc.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+              <p class="text-sm font-bold text-slate-700 mb-1">لا توجد تفويلات مسجلة بعد</p>
+              <p class="text-xs text-slate-400">اضغط على زر (+) لتسجيل أول تفويلة</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = stats.enrichedDesc.map(f => {
+          const rateBadge = f.kmPerLiter !== null
+            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold"><span class="num-ltr">${formatNum(f.kmPerLiter, 1)}</span> كم/لتر</span>`
+            : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">${f.fullTank ? 'نقطة البداية' : 'تفويلة جزئية'}</span>`;
+
+          const distText = f.distSincePrev !== null
+            ? `<span class="text-blue-600 font-bold">+${formatNum(f.distSincePrev)} كم</span>`
+            : `<span class="text-slate-400">أول قراءة</span>`;
+
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">${f.fuelType}</span>
+                  ${f.station ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-[10px] font-bold">${f.station}</span>` : ''}
+                  ${f.drivingMode ? `<span class="text-[10px] text-slate-400 font-semibold">${f.drivingMode}</span>` : ''}
+                  <span class="text-xs text-slate-400 num-ltr">${f.date}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${rateBadge}
+                  <button type="button" data-delete-fuel="${f.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="حذف التفويلة">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs bg-slate-50 rounded-xl p-2.5">
+                <div>
+                  <span class="text-[11px] text-slate-400 block">العداد والمسافة</span>
+                  <strong class="text-slate-900 num-ltr block">${formatNum(f.odometer)}</strong>
+                  <span class="text-[11px]">${distText}</span>
+                </div>
+                <div class="border-x border-slate-200/70 px-2">
+                  <span class="text-[11px] text-slate-400 block">الكمية</span>
+                  <strong class="text-slate-900 block"><span class="num-ltr">${formatNum(f.liters, 1)}</span> لتر</strong>
+                  <span class="text-[11px] text-slate-400"><span class="num-ltr">${formatNum(f.pricePerLiter, 2)}</span> ج/لتر</span>
+                </div>
+                <div class="pr-1">
+                  <span class="text-[11px] text-slate-400 block">الإجمالي</span>
+                  <strong class="text-slate-900 block"><span class="num-ltr">${formatNum(f.cost)}</span> ج.م</strong>
+                  <span class="text-[11px] text-slate-400">${f.fullTank ? 'تانك كامل' : 'جزئي'}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderMaintenanceTab() {
+        renderLicenseCards();
+        const list = computeMaintenanceList().filter(item => {
+          if (currentMaintFilter === 'due') return item.status === 'overdue' || item.status === 'soon';
+          if (currentMaintFilter === 'ok') return item.status === 'ok' || item.status === 'done';
+          return true;
+        });
+
+        // Update filter buttons
+        document.querySelectorAll('.maint-filter-btn').forEach(btn => {
+          const active = btn.getAttribute('data-maint-filter') === currentMaintFilter;
+          btn.className = active
+            ? 'maint-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white transition'
+            : 'maint-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
+        });
+
+        const container = document.getElementById('maintListContainer');
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl p-6 text-center border border-slate-200">
+              <p class="text-xs font-bold text-slate-500">لا توجد بنود صيانة في هذا التصنيف حالياً.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map(item => {
+          const isDone = item.status === 'done';
+          const barColor = isDone ? 'bg-slate-300' : item.status === 'overdue' ? 'bg-rose-500' : item.status === 'soon' ? 'bg-amber-500' : 'bg-emerald-500';
+          const badgeCls = isDone
+            ? 'bg-slate-100 text-slate-600 border-slate-200'
+            : item.status === 'overdue'
+              ? 'bg-rose-50 text-rose-700 border-rose-200'
+              : item.status === 'soon'
+                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          const statusLabel = isDone
+            ? 'مكتملة ✓'
+            : item.remaining <= 0
+              ? `متأخرة بـ ${formatNum(Math.abs(item.remaining))} كم`
+              : `باقي ${formatNum(item.remaining)} كم`;
+          const subtitle = item.isOneTime
+            ? `صيانة معتمدة عند <span class="num-ltr font-bold">${formatNum(item.intervalKm)}</span> كم (مرة واحدة)`
+            : `كل <span class="num-ltr font-bold">${formatNum(item.intervalKm)}</span> كم • آخر مرة عند <span class="num-ltr font-bold">${formatNum(item.lastOdo)}</span>`;
+          const nextLabel = isDone
+            ? `أُنجزت عند <strong class="text-slate-700 num-ltr">${formatNum(item.intervalKm)}</strong> كم`
+            : `الموعد القادم: <strong class="text-slate-700 num-ltr">${formatNum(item.lastOdo + item.intervalKm)}</strong> كم`;
+
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm ${isDone ? 'opacity-80' : ''}">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">${item.name}</h3>
+                  <p class="text-[11px] text-slate-500">${subtitle}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeCls} shrink-0">${statusLabel}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${item.pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-400">${nextLabel}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-edit-maint="${item.id}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+                    تعديل
+                  </button>
+                  ${!isDone ? `<button type="button" data-done-maint="${item.id}" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold transition">تمت الصيانة ✓</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderReportsTab() {
+        const stats = computeFuelAnalytics();
+        const totalAll = stats.totalFuelCost + stats.totalMaintCost;
+
+        document.getElementById('reportTotalBadge').textContent = `الإجمالي: ${formatNum(totalAll)} ج.م`;
+        document.getElementById('repTotalKm').textContent = formatNum(stats.totalTrackedKm);
+        document.getElementById('repAllCostPerKm').textContent =
+          stats.totalTrackedKm > 0 ? formatNum(totalAll / stats.totalTrackedKm, 2) : '--';
+        document.getElementById('repBestRate').textContent = stats.bestRate ? formatNum(stats.bestRate, 1) : '--';
+        document.getElementById('repMaintSpend').textContent = formatNum(stats.totalMaintCost);
+
+        // Chart 1: Fuel consumption line chart
+        const ctx1 = document.getElementById('consumptionChart').getContext('2d');
+        if (consumptionChartInstance) consumptionChartInstance.destroy();
+        const labels1 = stats.validRates.map(r => r.date.slice(5));
+        const values1 = stats.validRates.map(r => Number(r.kmPerLiter.toFixed(2)));
+
+        consumptionChartInstance = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels: labels1.length ? labels1 : ['لا توجد بيانات'],
+            datasets: [{
+              label: 'كم / لتر',
+              data: values1.length ? values1 : [0],
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.12)',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#2563eb',
+              pointRadius: 4,
+              tension: 0.35,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                rtl: true,
+                callbacks: {
+                  label: (ctx) => `${ctx.parsed.y} كم/لتر`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: false,
+                suggestedMin: 8,
+                grid: { color: '#f1f5f9' }
+              },
+              x: {
+                grid: { display: false }
+              }
+            }
+          }
+        });
+
+        // Chart 2: Expense breakdown doughnut
+        const ctx2 = document.getElementById('expenseChart').getContext('2d');
+        if (expenseChartInstance) expenseChartInstance.destroy();
+        expenseChartInstance = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['الوقود', 'الصيانات'],
+            datasets: [{
+              data: [stats.totalFuelCost, stats.totalMaintCost],
+              backgroundColor: ['#2563eb', '#f59e0b'],
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                rtl: true,
+                labels: {
+                  font: { family: 'Cairo', weight: 'bold', size: 12 },
+                  padding: 16
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        ['dashboard', 'fuel', 'maintenance', 'reports'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isActive = btn.getAttribute('data-nav') === tab;
+          btn.classList.toggle('text-blue-600', isActive);
+          btn.classList.toggle('text-slate-400', !isActive);
+        });
+        renderAll();
+      }
+
+      function renderAll() {
+        renderHeader();
+        if (currentTab === 'dashboard') renderDashboard();
+        if (currentTab === 'fuel') renderFuelTab();
+        if (currentTab === 'maintenance') renderMaintenanceTab();
+        if (currentTab === 'reports') renderReportsTab();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // Open Add Fuel Modal with smart defaults
+      function openAddFuelModal() {
+        const lastOdo = state.car.odometer;
+        document.getElementById('fuelOdoInput').value = state.fillups.length ? (lastOdo + 480) : lastOdo;
+        document.getElementById('fuelOdoHint').textContent = `العداد الحالي: ${formatNum(lastOdo)} كم`;
+        document.getElementById('fuelDateInput').value = new Date().toISOString().slice(0, 10);
+        selectedFuelType = state.car.preferredFuel || 'بنزين 92';
+        updateFuelTypePills();
+        const price = state.fuelPrices[selectedFuelType] || 15.25;
+        document.getElementById('fuelPriceInput').value = price;
+        document.getElementById('fuelCostInput').value = '';
+        document.getElementById('fuelLitersInput').value = '';
+        document.getElementById('fuelTripCompInput').value = '';
+        document.getElementById('fuelFullTankInput').checked = true;
+        document.getElementById('fuelFormError').classList.add('hidden');
+        document.getElementById('fuelLivePreview').classList.add('hidden');
+        openModal('addFuelModal');
+      }
+
+      function updateFuelTypePills() {
+        document.querySelectorAll('.fuel-pill').forEach(btn => {
+          const active = btn.getAttribute('data-fuel-type') === selectedFuelType;
+          btn.className = active
+            ? 'fuel-pill py-2 rounded-xl text-xs font-bold border border-blue-600 bg-blue-50 text-blue-700'
+            : 'fuel-pill py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-600';
+        });
+      }
+
+      function updateLiveFuelPreview() {
+        const odo = Number(document.getElementById('fuelOdoInput').value);
+        const liters = Number(document.getElementById('fuelLitersInput').value);
+        const fullTank = document.getElementById('fuelFullTankInput').checked;
+        const preview = document.getElementById('fuelLivePreview');
+
+        const sorted = [...state.fillups].sort((a, b) => a.odometer - b.odometer);
+        const prevOdo = sorted.length ? sorted[sorted.length - 1].odometer : state.car.odometer;
+        const dist = odo - prevOdo;
+
+        if (dist > 0 && liters > 0) {
+          preview.classList.remove('hidden');
+          document.getElementById('previewDistance').textContent = `${formatNum(dist)} كم`;
+          document.getElementById('previewRate').textContent = fullTank
+            ? `${formatNum(dist / liters, 1)} كم/لتر`
+            : 'سيُحسب عند أول تفويلة كاملة';
+        } else {
+          preview.classList.add('hidden');
+        }
+      }
+
+      // Event Listeners
+      document.addEventListener('click', (e) => {
+        const navTarget = e.target.closest('[data-nav]');
+        if (navTarget) {
+          switchTab(navTarget.getAttribute('data-nav'));
+          return;
+        }
+
+        const closeTarget = e.target.closest('[data-close-modal]');
+        if (closeTarget) {
+          closeModal(closeTarget.getAttribute('data-close-modal'));
+          return;
+        }
+
+        const fuelPill = e.target.closest('.fuel-pill');
+        if (fuelPill) {
+          selectedFuelType = fuelPill.getAttribute('data-fuel-type');
+          updateFuelTypePills();
+          const price = state.fuelPrices[selectedFuelType] || 15.25;
+          document.getElementById('fuelPriceInput').value = price;
+          const cost = Number(document.getElementById('fuelCostInput').value);
+          if (cost > 0 && price > 0) {
+            document.getElementById('fuelLitersInput').value = (cost / price).toFixed(2);
+          }
+          updateLiveFuelPreview();
+          return;
+        }
+
+        const filterBtn = e.target.closest('.maint-filter-btn');
+        if (filterBtn) {
+          currentMaintFilter = filterBtn.getAttribute('data-maint-filter');
+          renderMaintenanceTab();
+          return;
+        }
+
+        const milestonePill = e.target.closest('[data-milestone-km]');
+        if (milestonePill) {
+          const km = Number(milestonePill.getAttribute('data-milestone-km'));
+          document.getElementById('newMaintInterval').value = km;
+          if (km === 1000) {
+            document.getElementById('newMaintOneTime').checked = true;
+            document.getElementById('newMaintLastOdo').value = 0;
+          } else {
+            document.getElementById('newMaintOneTime').checked = false;
+            document.getElementById('newMaintLastOdo').value = Math.floor(state.car.odometer / km) * km;
+          }
+          return;
+        }
+
+        const editMaintBtn = e.target.closest('[data-edit-maint]');
+        if (editMaintBtn) {
+          const id = editMaintBtn.getAttribute('data-edit-maint');
+          const item = state.maintenance.find(m => m.id === id);
+          if (item) {
+            document.getElementById('maintModalTitle').textContent = 'تعديل بند الصيانة';
+            document.getElementById('saveMaintSubmitBtn').textContent = 'حفظ التعديلات';
+            document.getElementById('editMaintId').value = item.id;
+            document.getElementById('newMaintName').value = item.name;
+            document.getElementById('newMaintInterval').value = item.intervalKm;
+            document.getElementById('newMaintLastOdo').value = item.lastOdo;
+            document.getElementById('newMaintOneTime').checked = !!item.isOneTime;
+            document.getElementById('deleteMaintBtn').classList.remove('hidden');
+            openModal('addMaintModal');
+          }
+          return;
+        }
+
+        const doneMaintBtn = e.target.closest('[data-done-maint]');
+        if (doneMaintBtn) {
+          const id = doneMaintBtn.getAttribute('data-done-maint');
+          const item = state.maintenance.find(m => m.id === id);
+          if (item) {
+            document.getElementById('doneMaintId').value = item.id;
+            document.getElementById('doneMaintTitle').textContent = item.name;
+            document.getElementById('doneMaintOdo').value = state.car.odometer;
+            document.getElementById('doneMaintCost').value = '';
+            openModal('doneMaintModal');
+          }
+          return;
+        }
+
+        const setBarBtn = e.target.closest('[data-set-bar]');
+        if (setBarBtn) {
+          const clickedBar = Number(setBarBtn.getAttribute('data-set-bar'));
+          state.car.currentBars = (state.car.currentBars === clickedBar && clickedBar === 1) ? 0 : clickedBar;
+          saveState();
+          renderDashboard();
+          return;
+        }
+
+        const openLicBtn = e.target.closest('[data-open-license]');
+        if (openLicBtn) {
+          document.getElementById('quickLicenseStart').value = state.car.licenseStart || '2026-01-10';
+          document.getElementById('quickLicenseDate').value = state.car.licenseExpiry || '2027-01-10';
+          document.getElementById('quickLicenseCost').value = '';
+          openModal('licenseModal');
+          return;
+        }
+
+        const delFuelBtn = e.target.closest('[data-delete-fuel]');
+        if (delFuelBtn) {
+          const id = delFuelBtn.getAttribute('data-delete-fuel');
+          state.fillups = state.fillups.filter(f => f.id !== id);
+          saveState();
+          renderAll();
+          showToast('تم حذف التفويلة وتحديث الحسابات');
+          return;
+        }
+      });
+
+      // Buttons
+      document.getElementById('fabAddFuelBtn').addEventListener('click', openAddFuelModal);
+      document.getElementById('addFuelFromTabBtn').addEventListener('click', openAddFuelModal);
+
+      document.getElementById('openAddMaintBtn').addEventListener('click', () => {
+        document.getElementById('maintModalTitle').textContent = 'إضافة بند صيانة جديد';
+        document.getElementById('saveMaintSubmitBtn').textContent = 'إضافة للجدول';
+        document.getElementById('editMaintId').value = '';
+        document.getElementById('newMaintName').value = '';
+        document.getElementById('newMaintInterval').value = 10000;
+        document.getElementById('newMaintLastOdo').value = Math.floor(state.car.odometer / 10000) * 10000;
+        document.getElementById('newMaintOneTime').checked = false;
+        document.getElementById('deleteMaintBtn').classList.add('hidden');
+        openModal('addMaintModal');
+      });
+
+      document.getElementById('deleteMaintBtn').addEventListener('click', () => {
+        const id = document.getElementById('editMaintId').value;
+        if (!id) return;
+        state.maintenance = state.maintenance.filter(m => m.id !== id);
+        saveState();
+        closeModal('addMaintModal');
+        renderAll();
+        showToast('تم حذف بند الصيانة من الجدول');
+      });
+
+      document.getElementById('openQuickOdoBtn').addEventListener('click', () => {
+        document.getElementById('quickOdoInput').value = state.car.odometer;
+        document.getElementById('quickOdoError').classList.add('hidden');
+        openModal('quickOdoModal');
+      });
+
+      document.getElementById('dashRangeInput').addEventListener('input', () => {
+        const val = Number(document.getElementById('dashRangeInput').value);
+        state.car.dashRangeKm = isNaN(val) ? 0 : Math.max(0, Math.round(val));
+        saveState();
+        renderDashboard();
+      });
+
+      function updateDailyOdoPreview() {
+        const val = Number(document.getElementById('dailyOdoVal').value);
+        const diff = val - state.car.odometer;
+        const el = document.getElementById('dailyOdoPreview');
+        if (!isNaN(val) && diff >= 0) {
+          el.textContent = `المسافة المضافة عن آخر قراءة: +${formatNum(diff)} كم`;
+        } else if (!isNaN(val)) {
+          el.textContent = `سيتم تسجيل القراءة ${formatNum(val)} كم في السجل اليومي.`;
+        }
+      }
+
+      document.getElementById('openDailyOdoBtn').addEventListener('click', () => {
+        document.getElementById('dailyOdoDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('dailyOdoVal').value = state.car.odometer + 35;
+        updateDailyOdoPreview();
+        openModal('dailyOdoModal');
+      });
+
+      document.getElementById('dailyOdoVal').addEventListener('input', updateDailyOdoPreview);
+
+      document.getElementById('dailyOdoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('dailyOdoDate').value;
+        const val = Number(document.getElementById('dailyOdoVal').value);
+        if (!date || isNaN(val) || val < 0) return;
+        if (!Array.isArray(state.dailyLogs)) state.dailyLogs = [];
+        const existing = state.dailyLogs.find(d => d.date === date);
+        if (existing) existing.odometer = Math.round(val);
+        else state.dailyLogs.push({ id: 'd' + Date.now(), date, odometer: Math.round(val) });
+        if (Math.round(val) > state.car.odometer) state.car.odometer = Math.round(val);
+        saveState();
+        closeModal('dailyOdoModal');
+        renderAll();
+        showToast(`تم تسجيل عداد يوم ${date} (${formatNum(Math.round(val))} كم)`);
+      });
+
+      document.getElementById('freshCondition').addEventListener('change', () => {
+        if (document.getElementById('freshCondition').value === 'new') {
+          document.getElementById('freshPurchaseOdo').value = 0;
+        }
+      });
+
+      document.getElementById('settingsCondition').addEventListener('change', () => {
+        if (document.getElementById('settingsCondition').value === 'new') {
+          document.getElementById('settingsPurchaseOdo').value = 0;
+        }
+      });
+
+      document.getElementById('openStartFreshBtn').addEventListener('click', () => {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const nextYear = new Date();
+        nextYear.setFullYear(nextYear.getFullYear() + 1);
+        document.getElementById('freshCarName').value = '';
+        document.getElementById('freshOdometer').value = '';
+        document.getElementById('freshPlateNumber').value = '';
+        document.getElementById('freshCondition').value = 'used';
+        document.getElementById('freshPurchaseDate').value = todayStr;
+        document.getElementById('freshPurchaseOdo').value = '';
+        document.getElementById('freshFuelType').value = 'بنزين 92';
+        document.getElementById('freshTankSize').value = 50;
+        document.getElementById('freshFuelBars').value = 8;
+        document.getElementById('freshLicenseStart').value = todayStr;
+        document.getElementById('freshLicenseExpiry').value = nextYear.toISOString().slice(0, 10);
+        document.getElementById('freshIncludeMaint').checked = true;
+        openModal('startFreshModal');
+      });
+
+      document.getElementById('startFreshForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('freshCarName').value.trim();
+        const odo = Number(document.getElementById('freshOdometer').value);
+        const plateNumber = document.getElementById('freshPlateNumber').value.trim();
+        const purchaseCondition = document.getElementById('freshCondition').value;
+        const purchaseDate = document.getElementById('freshPurchaseDate').value;
+        const purchaseOdoRaw = document.getElementById('freshPurchaseOdo').value;
+        const purchaseOdometer = purchaseCondition === 'new' ? 0 : (purchaseOdoRaw !== '' ? Number(purchaseOdoRaw) : Math.round(odo));
+        const preferredFuel = document.getElementById('freshFuelType').value;
+        const tankSize = Number(document.getElementById('freshTankSize').value) || 50;
+        const fuelBarsTotal = Number(document.getElementById('freshFuelBars').value) || 8;
+        const licenseStart = document.getElementById('freshLicenseStart').value;
+        const licenseExpiry = document.getElementById('freshLicenseExpiry').value;
+        const includeMaint = document.getElementById('freshIncludeMaint').checked;
+        if (!name || isNaN(odo) || odo < 0) return;
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+        state = {
+          car: {
+            name,
+            plateNumber: plateNumber || 'غير مسجل',
+            odometer: Math.round(odo),
+            tankSize,
+            fuelBarsTotal,
+            reserveLiters: 7,
+            currentBars: Math.ceil(fuelBarsTotal / 2),
+            dashRangeKm: 0,
+            preferredFuel,
+            licenseStart: licenseStart || todayStr,
+            licenseExpiry: licenseExpiry || todayStr,
+            purchaseDate: purchaseDate || todayStr,
+            purchaseCondition,
+            purchaseOdometer: Math.max(0, Math.round(purchaseOdometer))
+          },
+          fuelPrices: { ...DEFAULT_FUEL_PRICES },
+          dailyLogs: [{ id: 'd' + Date.now(), date: todayStr, odometer: Math.round(odo) }],
+          fillups: [],
+          maintenance: includeMaint ? buildStandardMaintenance(Math.round(odo), todayStr) : [],
+          maintenanceLogs: []
+        };
+
+        selectedFuelType = preferredFuel;
+        saveState();
+        closeModal('startFreshModal');
+        switchTab('dashboard');
+        showToast(`أهلاً بك! تم إعداد "${name}" على عداد ${formatNum(state.car.odometer)} كم`);
+      });
+
+      document.getElementById('openCarSettingsBtn').addEventListener('click', () => {
+        document.getElementById('settingsCarName').value = state.car.name;
+        document.getElementById('settingsOdometer').value = state.car.odometer;
+        document.getElementById('settingsTankSize').value = state.car.tankSize;
+        document.getElementById('settingsFuelBars').value = state.car.fuelBarsTotal || 8;
+        document.getElementById('settingsReserveLiters').value = state.car.reserveLiters !== undefined ? state.car.reserveLiters : 7;
+        document.getElementById('settingsPlateNumber').value = state.car.plateNumber || '';
+        document.getElementById('settingsLicenseStart').value = state.car.licenseStart || '2026-01-10';
+        document.getElementById('settingsLicenseExpiry').value = state.car.licenseExpiry || '2027-01-10';
+        document.getElementById('settingsCondition').value = state.car.purchaseCondition || 'used';
+        document.getElementById('settingsPurchaseDate').value = state.car.purchaseDate || '';
+        document.getElementById('settingsPurchaseOdo').value = state.car.purchaseOdometer !== undefined ? state.car.purchaseOdometer : 0;
+        openModal('carSettingsModal');
+      });
+
+      document.getElementById('openPrintReportBtn').addEventListener('click', () => {
+        const html = buildCarHistoryReportHtml();
+        document.getElementById('printReportPreviewBody').innerHTML = html;
+        document.getElementById('printOnlySheet').innerHTML = html;
+        openModal('printReportModal');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      });
+
+      document.getElementById('triggerPrintPdfBtn').addEventListener('click', () => {
+        const html = buildCarHistoryReportHtml();
+        document.getElementById('printOnlySheet').innerHTML = html;
+        window.print();
+      });
+
+      document.getElementById('downloadReportHtmlBtn').addEventListener('click', () => {
+        const reportBody = buildCarHistoryReportHtml();
+        const fullDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير تاريخ السيارة - ${state.car.name}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>*{font-family:'Cairo',sans-serif;}.num-ltr{direction:ltr;display:inline-block;}@media print{.no-print{display:none!important;}}</style></head><body class="bg-white p-6 max-w-3xl mx-auto"><div class="no-print mb-4 flex justify-end"><button onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">طباعة / حفظ PDF</button></div>${reportBody}  <script>
+    (function () {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      const banner = document.getElementById('pwaInstallBanner');
+      const installBtn = document.getElementById('pwaInstallBtn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (banner) banner.classList.remove('hidden');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (banner) banner.classList.add('hidden');
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        if (banner) banner.classList.add('hidden');
+      });
+    })();
+  </script>
+</body></html>`;
+        const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'car-history-report.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('تم تحميل نسخة التقرير الجاهزة للطباعة كـ PDF');
+      });
+
+      document.getElementById('licenseForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newStart = document.getElementById('quickLicenseStart').value;
+        const newDate = document.getElementById('quickLicenseDate').value;
+        const cost = Number(document.getElementById('quickLicenseCost').value) || 0;
+        if (!newDate) return;
+        if (newStart) state.car.licenseStart = newStart;
+        state.car.licenseExpiry = newDate;
+        if (cost > 0) {
+          state.maintenanceLogs.push({
+            id: 'ml' + Date.now(),
+            name: 'تجديد رخصة السيارة',
+            date: new Date().toISOString().slice(0, 10),
+            odometer: state.car.odometer,
+            cost
+          });
+        }
+        saveState();
+        closeModal('licenseModal');
+        renderAll();
+        showToast(`تم تحديث موعد انتهاء الرخصة إلى ${newDate}`);
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const fuelStats = computeFuelAnalytics();
+        const escapeCsv = (val) => {
+          const str = String(val === null || val === undefined ? '' : val);
+          if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+            return '"' + str.replace(/"/g, '""') + '"';
+          }
+          return str;
+        };
+
+        const rows = [
+          ['النوع', 'التاريخ', 'البيان / نوع الوقود', 'قراءة العداد (كم)', 'الكمية (لتر)', 'سعر اللتر (ج.م)', 'التكلفة (ج.م)', 'معدل الاستهلاك (كم/لتر)']
+        ];
+
+        fuelStats.enrichedDesc.forEach(f => {
+          rows.push([
+            'تفويلة وقود',
+            f.date,
+            f.fuelType + (f.fullTank ? ' (تفويلة كاملة)' : ' (جزئي)'),
+            f.odometer,
+            f.liters,
+            f.pricePerLiter,
+            f.cost,
+            f.kmPerLiter !== null ? Number(f.kmPerLiter.toFixed(2)) : ''
+          ]);
+        });
+
+        [...state.maintenanceLogs].reverse().forEach(m => {
+          rows.push([
+            'صيانة / مصاريف',
+            m.date,
+            m.name,
+            m.odometer,
+            '',
+            '',
+            m.cost,
+            ''
+          ]);
+        });
+
+        // UTF-8 BOM so Microsoft Excel renders Arabic text cleanly
+        const csvContent = '\uFEFF' + rows.map(r => r.map(escapeCsv).join(',')).join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `car-expenses-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('تم تصدير ملف Excel (CSV) لسجل التفويلات والمصاريف بنجاح');
+      });
+
+      document.getElementById('backupJsonBtn').addEventListener('click', () => {
+        const payload = {
+          app: 'car_tracker_mvp',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `car-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('تم حفظ النسخة الاحتياطية لبيانات سيارتك');
+      });
+
+      document.getElementById('restoreJsonBtn').addEventListener('click', () => {
+        const input = document.getElementById('restoreJsonInput');
+        input.value = '';
+        input.click();
+      });
+
+      document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            const candidate = parsed && parsed.data ? parsed.data : parsed;
+            if (!candidate || !candidate.car || !Array.isArray(candidate.fillups) || !Array.isArray(candidate.maintenance)) {
+              showToast('ملف النسخة الاحتياطية غير صالح أو تالف');
+              return;
+            }
+            if (!Array.isArray(candidate.maintenanceLogs)) candidate.maintenanceLogs = [];
+            if (!candidate.fuelPrices) candidate.fuelPrices = { ...DEFAULT_FUEL_PRICES };
+            state = candidate;
+            selectedFuelType = state.car.preferredFuel || 'بنزين 92';
+            saveState();
+            renderAll();
+            showToast(`تمت استعادة بيانات "${state.car.name}" بنجاح`);
+          } catch (err) {
+            showToast('تعذر قراءة الملف — تأكد من اختيار ملف نسخة احتياطية (.json)');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('openResetConfirmBtn').addEventListener('click', () => {
+        openModal('resetConfirmModal');
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = createDefaultState();
+        saveState();
+        closeModal('resetConfirmModal');
+        renderAll();
+        showToast('تمت إعادة ضبط البيانات التجريبية');
+      });
+
+      // Live bi-directional fuel inputs
+      document.getElementById('fuelCostInput').addEventListener('input', () => {
+        const cost = Number(document.getElementById('fuelCostInput').value);
+        const price = Number(document.getElementById('fuelPriceInput').value);
+        if (cost > 0 && price > 0) {
+          document.getElementById('fuelLitersInput').value = (cost / price).toFixed(2);
+        }
+        updateLiveFuelPreview();
+      });
+
+      document.getElementById('fuelPriceInput').addEventListener('input', () => {
+        const cost = Number(document.getElementById('fuelCostInput').value);
+        const price = Number(document.getElementById('fuelPriceInput').value);
+        if (cost > 0 && price > 0) {
+          document.getElementById('fuelLitersInput').value = (cost / price).toFixed(2);
+        }
+        updateLiveFuelPreview();
+      });
+
+      document.getElementById('fuelLitersInput').addEventListener('input', () => {
+        const liters = Number(document.getElementById('fuelLitersInput').value);
+        const price = Number(document.getElementById('fuelPriceInput').value);
+        if (liters > 0 && price > 0) {
+          document.getElementById('fuelCostInput').value = Math.round(liters * price);
+        }
+        updateLiveFuelPreview();
+      });
+
+      document.getElementById('fuelOdoInput').addEventListener('input', updateLiveFuelPreview);
+      document.getElementById('fuelFullTankInput').addEventListener('change', updateLiveFuelPreview);
+
+      // Submit Add Fuel Form
+      document.getElementById('addFuelForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('fuelFormError');
+        errEl.classList.add('hidden');
+
+        const odo = Number(document.getElementById('fuelOdoInput').value);
+        const date = document.getElementById('fuelDateInput').value;
+        const cost = Number(document.getElementById('fuelCostInput').value);
+        const price = Number(document.getElementById('fuelPriceInput').value);
+        const liters = Number(document.getElementById('fuelLitersInput').value);
+        const fullTank = document.getElementById('fuelFullTankInput').checked;
+
+        if (isNaN(odo) || odo < 0) {
+          errEl.textContent = 'يرجى إدخال قراءة عداد صحيحة (0 أو أكثر).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (cost <= 0 || liters <= 0 || price <= 0) {
+          errEl.textContent = 'يرجى إدخال أرقام صحيحة للمبلغ وسعر اللتر.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const station = document.getElementById('fuelStationInput').value;
+        const drivingMode = document.getElementById('fuelModeInput').value;
+        const tripCompVal = Number(document.getElementById('fuelTripCompInput').value);
+
+        state.fillups.push({
+          id: 'f' + Date.now(),
+          date,
+          odometer: odo,
+          liters: Number(liters.toFixed(2)),
+          pricePerLiter: price,
+          cost: Math.round(cost),
+          fuelType: selectedFuelType,
+          fullTank,
+          station,
+          drivingMode,
+          tripComputerKmPerL: tripCompVal > 0 ? tripCompVal : null
+        });
+        if (fullTank) {
+          state.car.currentBars = state.car.fuelBarsTotal || 8;
+        }
+
+        state.fuelPrices[selectedFuelType] = price;
+        state.car.preferredFuel = selectedFuelType;
+        if (odo > state.car.odometer) {
+          state.car.odometer = odo;
+        }
+
+        saveState();
+        closeModal('addFuelModal');
+        renderAll();
+
+        const stats = computeFuelAnalytics();
+        const latestRate = stats.lastRecord && stats.lastRecord.kmPerLiter
+          ? ` — معدل الاستهلاك ${formatNum(stats.lastRecord.kmPerLiter, 1)} كم/لتر`
+          : '';
+        showToast(`تم حفظ التفويلة بنجاح${latestRate}`);
+      });
+
+      // Submit Done Maintenance Form
+      document.getElementById('doneMaintForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('doneMaintId').value;
+        const odo = Number(document.getElementById('doneMaintOdo').value);
+        const cost = Number(document.getElementById('doneMaintCost').value) || 0;
+        const item = state.maintenance.find(m => m.id === id);
+        if (!item) return;
+
+        item.lastOdo = odo;
+        item.lastDate = new Date().toISOString().slice(0, 10);
+        if (item.isOneTime) item.completedOnce = true;
+        if (odo > state.car.odometer) state.car.odometer = odo;
+
+        if (cost > 0) {
+          state.maintenanceLogs.push({
+            id: 'ml' + Date.now(),
+            name: item.name,
+            date: item.lastDate,
+            odometer: odo,
+            cost
+          });
+        }
+
+        saveState();
+        closeModal('doneMaintModal');
+        renderAll();
+        showToast(`تم تصفير عداد "${item.name}" بنجاح`);
+      });
+
+      // Submit Add or Edit Maintenance Item
+      document.getElementById('addMaintForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editMaintId').value;
+        const name = document.getElementById('newMaintName').value.trim();
+        const intervalKm = Number(document.getElementById('newMaintInterval').value);
+        const lastOdo = Number(document.getElementById('newMaintLastOdo').value);
+        const isOneTime = document.getElementById('newMaintOneTime').checked;
+        if (!name || intervalKm < 500 || isNaN(lastOdo) || lastOdo < 0) return;
+
+        if (editId) {
+          const existing = state.maintenance.find(m => m.id === editId);
+          if (existing) {
+            existing.name = name;
+            existing.intervalKm = intervalKm;
+            existing.lastOdo = lastOdo;
+            existing.isOneTime = isOneTime;
+            if (!isOneTime) existing.completedOnce = false;
+            else existing.completedOnce = state.car.odometer >= (lastOdo + intervalKm);
+          }
+          saveState();
+          closeModal('addMaintModal');
+          renderAll();
+          showToast(`تم تحديث "${name}" بنجاح`);
+          return;
+        }
+
+        state.maintenance.push({
+          id: 'm' + Date.now(),
+          name,
+          intervalKm,
+          lastOdo,
+          lastDate: new Date().toISOString().slice(0, 10),
+          isOneTime,
+          completedOnce: isOneTime ? (state.car.odometer >= (lastOdo + intervalKm)) : false
+        });
+        saveState();
+        closeModal('addMaintModal');
+        renderAll();
+        showToast(`تمت إضافة "${name}" إلى جدول الصيانات`);
+      });
+
+      // Submit Quick Odometer Update (Full Control: any value >= 0)
+      document.getElementById('quickOdoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newOdo = Number(document.getElementById('quickOdoInput').value);
+        const err = document.getElementById('quickOdoError');
+        if (isNaN(newOdo) || newOdo < 0) {
+          err.textContent = 'يرجى إدخال رقم صحيح لقراءة العداد (0 أو أكثر).';
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        state.car.odometer = Math.round(newOdo);
+        saveState();
+        closeModal('quickOdoModal');
+        renderAll();
+        showToast(`تم تحديث العداد إلى ${formatNum(state.car.odometer)} كم`);
+      });
+
+      // Submit Car Settings
+      document.getElementById('carSettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('settingsCarName').value.trim();
+        const newOdo = Number(document.getElementById('settingsOdometer').value);
+        const tankSize = Number(document.getElementById('settingsTankSize').value);
+        const fuelBars = Number(document.getElementById('settingsFuelBars').value);
+        const reserveL = Number(document.getElementById('settingsReserveLiters').value);
+        const plateNumber = document.getElementById('settingsPlateNumber').value.trim();
+        const licenseStart = document.getElementById('settingsLicenseStart').value;
+        const licenseExpiry = document.getElementById('settingsLicenseExpiry').value;
+        const condition = document.getElementById('settingsCondition').value;
+        const purchaseDate = document.getElementById('settingsPurchaseDate').value;
+        const purchaseOdo = Number(document.getElementById('settingsPurchaseOdo').value);
+        if (!name) return;
+        state.car.name = name;
+        if (!isNaN(newOdo) && newOdo >= 0) state.car.odometer = Math.round(newOdo);
+        if (tankSize >= 20) state.car.tankSize = tankSize;
+        if (fuelBars >= 4 && fuelBars <= 20) {
+          state.car.fuelBarsTotal = Math.round(fuelBars);
+          if (state.car.currentBars > state.car.fuelBarsTotal) state.car.currentBars = state.car.fuelBarsTotal;
+        }
+        if (!isNaN(reserveL) && reserveL >= 0) state.car.reserveLiters = reserveL;
+        state.car.plateNumber = plateNumber;
+        if (licenseStart) state.car.licenseStart = licenseStart;
+        if (licenseExpiry) state.car.licenseExpiry = licenseExpiry;
+        state.car.purchaseCondition = condition;
+        if (purchaseDate) state.car.purchaseDate = purchaseDate;
+        if (!isNaN(purchaseOdo) && purchaseOdo >= 0) state.car.purchaseOdometer = condition === 'new' ? 0 : Math.round(purchaseOdo);
+        saveState();
+        closeModal('carSettingsModal');
+        renderAll();
+        showToast('تم حفظ بيانات السيارة والرخصة');
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
