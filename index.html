@@ -2347,40 +2347,7 @@
 
       document.getElementById('downloadReportHtmlBtn').addEventListener('click', () => {
         const reportBody = buildCarHistoryReportHtml();
-        const fullDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير تاريخ السيارة - ${state.car.name}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com/3.4.17"><\/script><style>*{font-family:'Cairo',sans-serif;}.num-ltr{direction:ltr;display:inline-block;}@media print{.no-print{display:none!important;}}</style></head><body class="bg-white p-6 max-w-3xl mx-auto"><div class="no-print mb-4 flex justify-end"><button onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">طباعة / حفظ PDF</button></div>${reportBody}  <script>
-    (function () {
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-      }
-
-      let deferredPrompt = null;
-      const banner = document.getElementById('pwaInstallBanner');
-      const installBtn = document.getElementById('pwaInstallBtn');
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (banner) banner.classList.remove('hidden');
-      });
-
-      if (installBtn) {
-        installBtn.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          if (banner) banner.classList.add('hidden');
-        });
-      }
-
-      window.addEventListener('appinstalled', () => {
-        if (banner) banner.classList.add('hidden');
-      });
-    })();
-  </script>
-</body></html>`;
+        const fullDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير تاريخ السيارة - ${state.car.name}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">${'<scr' + 'ipt src="https://cdn.tailwindcss.com/3.4.17"></scr' + 'ipt>'}<style>*{font-family:'Cairo',sans-serif;}.num-ltr{direction:ltr;display:inline-block;}@media print{.no-print{display:none!important;}}</style></head><body class="bg-white p-6 max-w-3xl mx-auto"><div class="no-print mb-4 flex justify-end"><button onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">طباعة / حفظ PDF</button></div>${reportBody}</body></html>`;
         const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2754,6 +2721,39 @@
 
       // Initial render
       renderAll();
+    })();
+  </script>
+  <script>
+    (function () {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      const banner = document.getElementById('pwaInstallBanner');
+      const installBtn = document.getElementById('pwaInstallBtn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (banner) banner.classList.remove('hidden');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (banner) banner.classList.add('hidden');
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        if (banner) banner.classList.add('hidden');
+      });
     })();
   </script>
 </body>
