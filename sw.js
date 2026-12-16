@@ -1,4 +1,4 @@
-const CACHE_NAME = 'car-tracker-pwa-v5';
+const CACHE_NAME = 'car-tracker-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
