@@ -161,7 +161,7 @@
             <div class="flex items-center gap-2 mt-0.5">
               <span class="text-base font-extrabold text-amber-300 leading-tight"><span id="tripBarValue" class="num-ltr">148</span> <span class="text-xs font-bold text-slate-300">كم</span></span>
               <span class="text-slate-600">•</span>
-              <span class="text-xs font-extrabold text-emerald-300 leading-tight"><span id="clusterFuelLiters" class="num-ltr">20</span> لتر <span id="clusterFuelBarsCount" class="text-[10px] text-slate-400 num-ltr">(3/8)</span></span>
+              <span class="text-xs font-extrabold text-emerald-300 leading-tight"><span id="clusterFuelLiters" class="num-ltr">20</span> لتر <span id="clusterFuelBarsCount" class="text-[10px] text-slate-400 num-ltr">(3/7)</span></span>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -393,9 +393,9 @@
       </div>
     </div>
 
-    <!-- MODAL 3: ADD / EDIT MAINTENANCE -->
+    <!-- MODAL 3: ADD / EDIT MAINTENANCE (Full Free Control) -->
     <div id="maintModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between mb-4">
           <h3 id="maintModalTitle" class="text-base font-extrabold text-slate-900">إضافة صيانة</h3>
           <button type="button" data-close-modal="maintModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
@@ -407,21 +407,25 @@
           <input type="hidden" id="maintEditId" />
           <div>
             <label for="maintNameInput" class="block text-xs font-bold text-slate-700 mb-1">اسم الصيانة</label>
-            <input id="maintNameInput" type="text" required placeholder="مثال: تغيير زيت الموتور والفلتر" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+            <input id="maintNameInput" type="text" required placeholder="مثال: صيانة الـ 10,000 كم أو صيانة الـ 1,000 كم" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label for="maintDetailsInput" class="block text-xs font-bold text-slate-700 mb-1">إيه اللي هيتصين؟ (التفاصيل)</label>
+            <textarea id="maintDetailsInput" rows="2" placeholder="مثال: تربيط وفحص أولي — أو تغيير زيت وفلتر وفحص فرامل" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold"></textarea>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="maintIntervalInput" class="block text-xs font-bold text-slate-700 mb-1">تتكرر كل (كم)</label>
-              <input id="maintIntervalInput" type="number" min="500" step="500" required value="10000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+              <label for="maintDueOdoInput" class="block text-xs font-bold text-slate-700 mb-1">معادها عند عداد (كم)</label>
+              <input id="maintDueOdoInput" type="number" min="0" step="any" required placeholder="10000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
             </div>
             <div>
-              <label for="maintLastOdoInput" class="block text-xs font-bold text-slate-700 mb-1">آخر مرة عند (كم)</label>
-              <input id="maintLastOdoInput" type="number" min="0" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+              <label for="maintIntervalInput" class="block text-xs font-bold text-slate-700 mb-1">تتكرر كل (0 = مرة واحدة)</label>
+              <input id="maintIntervalInput" type="number" min="0" step="any" required value="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
             </div>
           </div>
           <div>
-            <label for="maintCostInput" class="block text-xs font-bold text-slate-700 mb-1">تكلفة الصيانة (ج.م)</label>
-            <input id="maintCostInput" type="number" min="0" step="10" placeholder="حدد التكلفة بالجنيه (مثال: 1650)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+            <label for="maintCostInput" class="block text-xs font-bold text-slate-700 mb-1">التكلفة (ج.م) — اكتب 0 لو مجانية أو أي رقم</label>
+            <input id="maintCostInput" type="number" min="0" step="any" placeholder="0 للمجانية أو 4600 أو أي رقم" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
           </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm">
             حفظ الصيانة
@@ -449,7 +453,7 @@
             </div>
             <div>
               <label for="doneMaintCost" class="block text-xs font-bold text-slate-700 mb-1">التكلفة (ج.م)</label>
-              <input id="doneMaintCost" type="number" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+              <input id="doneMaintCost" type="number" min="0" step="any" value="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
             </div>
           </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm">
@@ -543,7 +547,7 @@
             <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">مقاس الكاوتش</span><strong class="text-slate-900 num-ltr">185/55 R15</strong></div>
             <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">ضغط الهواء (بارد)</span><strong class="text-slate-900">أمامي <span class="num-ltr">32</span> • خلفي <span class="num-ltr">29 PSI</span></strong></div>
             <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">ضغط الهواء (حمولة كاملة)</span><strong class="text-slate-900 num-ltr">32 PSI</strong></div>
-            <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">سعة خزان الوقود</span><strong class="text-slate-900">40 لتر • الأخيرة 10لتر + 5لتر/شرطة</strong></div>
+            <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">سعة خزان الوقود</span><strong class="text-slate-900">40 لتر (7 شُرط: 6×5 + الأخيرة 10 لتر)</strong></div>
             <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">متوسط الاستهلاك المتداول</span><strong class="text-slate-900 num-ltr">5.6 L / 100 km</strong></div>
           </div>
         </div>
@@ -592,7 +596,7 @@
             odometer: 12126,
             tripResetOdo: 11978,
             fuelGaugeBars: 3,
-            fuelGaugeTotal: 8,
+            fuelGaugeTotal: 7,
             gear: 'N'
           },
           fillups: [
@@ -601,16 +605,12 @@
             { id: 'f3', date: '2026-12-12', odometer: 12126, liters: 35.5, pricePerLiter: 15.25, cost: 541, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية' }
           ],
           maintenance: [
-            { id: 'm1', name: 'تغيير زيت الموتور والفلتر', spec: '4.05 لتر • 10W-30 (API SL)', intervalKm: 10000, lastOdo: 10000 },
-            { id: 'm2', name: 'تغيير فلتر الهواء والتكييف', spec: 'تنظيف كل 10,000 وتغيير كل 20,000 كم', intervalKm: 20000, lastOdo: 0 },
-            { id: 'm3', name: 'فحص تيل الفرامل وزيت الفرامل', spec: 'زيت فرامل DOT 3 أو DOT 4', intervalKm: 30000, lastOdo: 0 },
-            { id: 'm4', name: 'تغيير البوجيهات وفلتر البنزين', spec: 'فحص وتغيير حسب جدول بروتون', intervalKm: 40000, lastOdo: 0 },
-            { id: 'm5', name: 'تغيير زيت الفتيس الأوتوماتيك', spec: 'ATF SP-III أو ATF AW-1', intervalKm: 40000, lastOdo: 0 },
-            { id: 'm6', name: 'تغيير مياه الردياتير والسيور', spec: '5 لتر (WESTON LLC / HAVOLINE XLC)', intervalKm: 60000, lastOdo: 0 }
+            { id: 'm0', name: 'صيانة الـ 1,000 كم (زيرو)', spec: 'تربيط وفحص أولي', dueOdo: 1000, intervalKm: 0, cost: 0 },
+            { id: 'm1', name: 'صيانة الـ 10,000 كم', spec: 'زيت الموتور (4.05 لتر 10W-30) + فلتر زيت + فحص شامل', dueOdo: 10000, intervalKm: 10000, cost: 4600 },
+            { id: 'm2', name: 'صيانة الـ 20,000 كم', spec: 'تغيير فلتر الهواء + فلتر التكييف + زيت وفلتر', dueOdo: 20000, intervalKm: 20000, cost: 0 },
+            { id: 'm3', name: 'صيانة الـ 40,000 كم', spec: 'بوجيهات + فلتر بنزين + زيت الفتيس (ATF SP-III / AW-1)', dueOdo: 40000, intervalKm: 40000, cost: 0 }
           ],
-          maintenanceLogs: [
-            { id: 'ml1', name: 'صيانة الـ 10,000 كم (زيت وفلتر)', date: '2026-10-05', odometer: 10000, cost: 1650 }
-          ]
+          maintenanceLogs: []
         };
       }
 
@@ -621,15 +621,25 @@
           const parsed = JSON.parse(raw);
           const def = getDefaultState();
           const car = { ...def.car, ...(parsed.car || {}) };
+          car.fuelGaugeTotal = 7;
+          car.fuelGaugeBars = Math.max(0, Math.min(7, Number(car.fuelGaugeBars ?? 3)));
           if (typeof car.tripResetOdo !== 'number' || isNaN(car.tripResetOdo)) {
             car.tripResetOdo = Math.max(0, car.odometer - 148);
           }
           if (car.tripResetOdo > car.odometer) car.tripResetOdo = car.odometer;
           if (!car.gear) car.gear = 'N';
+          const maint = Array.isArray(parsed.maintenance)
+            ? parsed.maintenance.map(m => ({
+                ...m,
+                dueOdo: typeof m.dueOdo === 'number' ? m.dueOdo : ((Number(m.lastOdo) || 0) + (Number(m.intervalKm) || 10000)),
+                intervalKm: typeof m.intervalKm === 'number' ? m.intervalKm : 0,
+                cost: typeof m.cost === 'number' ? m.cost : 0
+              }))
+            : def.maintenance;
           return {
             car,
             fillups: Array.isArray(parsed.fillups) ? parsed.fillups : def.fillups,
-            maintenance: Array.isArray(parsed.maintenance) ? parsed.maintenance : def.maintenance,
+            maintenance: maint,
             maintenanceLogs: Array.isArray(parsed.maintenanceLogs) ? parsed.maintenanceLogs : []
           };
         } catch (e) {
@@ -673,10 +683,11 @@
         return Math.max(0, state.car.odometer - (state.car.tripResetOdo ?? state.car.odometer));
       }
 
-      // الشرطة الأخيرة (عند E) = 10 لتر، وكل شرطة فوقها = 5 لتر
+      // 7 شُرط بإجمالي 40 لتر: الشرطة الأخيرة (عند E) = 10 لتر، والـ 6 شُرط اللي فوقها كل شرطة 5 لتر
       function fuelBarsToLiters(bars) {
-        if (!bars || bars <= 0) return 0;
-        return 10 + (bars - 1) * 5;
+        const b = Math.max(0, Math.min(7, Number(bars) || 0));
+        if (b === 0) return 0;
+        return 10 + (b - 1) * 5;
       }
 
       function computeFuelStats() {
@@ -714,10 +725,13 @@
 
       function computeMaintList() {
         return state.maintenance.map(m => {
-          const nextOdo = (Number(m.lastOdo) || 0) + (Number(m.intervalKm) || 10000);
+          const nextOdo = Number(m.dueOdo) || 0;
+          const interval = Number(m.intervalKm) || 0;
+          const base = interval > 0 ? Math.max(0, nextOdo - interval) : 0;
+          const span = Math.max(1, nextOdo - base);
           const remaining = nextOdo - state.car.odometer;
-          const used = Math.max(0, state.car.odometer - (Number(m.lastOdo) || 0));
-          const pct = Math.min(100, Math.round((used / (Number(m.intervalKm) || 10000)) * 100));
+          const used = Math.max(0, state.car.odometer - base);
+          const pct = remaining <= 0 ? 100 : Math.min(100, Math.max(0, Math.round((used / span) * 100)));
           const status = remaining <= 0 ? 'overdue' : remaining <= 1500 ? 'soon' : 'ok';
           return { ...m, nextOdo, remaining, pct, status };
         }).sort((a, b) => a.remaining - b.remaining);
@@ -731,7 +745,7 @@
         document.getElementById('tripBarValue').textContent = fmt(trip);
         document.getElementById('clusterGearText').textContent = state.car.gear || 'N';
 
-        const total = state.car.fuelGaugeTotal || 8;
+        const total = 7;
         const bars = Math.max(0, Math.min(total, state.car.fuelGaugeBars ?? 3));
         const estLiters = fuelBarsToLiters(bars);
         document.getElementById('clusterFuelLiters').textContent = fmt(estLiters);
@@ -770,7 +784,7 @@
             <div>
               <div class="text-sm font-extrabold text-slate-900">${top.name}</div>
               <div class="text-xs mt-0.5">${remText} <span class="text-slate-400">(عند <span class="num-ltr">${fmt(top.nextOdo)}</span> كم)</span></div>
-              ${top.cost > 0 ? `<div class="text-[11px] text-emerald-700 font-bold mt-0.5">التكلفة المحددة: <span class="num-ltr">${fmt(top.cost)}</span> ج.م</div>` : ''}
+              <div class="text-[11px] text-emerald-700 font-bold mt-0.5">التكلفة: ${top.cost > 0 ? `<span class="num-ltr">${fmt(top.cost)}</span> ج.م` : 'مجانية (0 ج.م)'}</div>
             </div>
             <button type="button" data-mark-done="${top.id}" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold">
               تمت ✓
@@ -843,10 +857,11 @@
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5">${rem} • القادم عند <span class="num-ltr font-bold">${fmt(m.nextOdo)}</span> كم</p>
                     ${m.spec ? `<p class="text-[11px] text-blue-700 font-bold mt-0.5">${m.spec}</p>` : ''}
-                    <div class="mt-1">
-                      ${m.cost > 0
-                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold">التكلفة: <span class="num-ltr">${fmt(m.cost)}</span> ج.م</span>`
-                        : `<button type="button" data-edit-maint="${m.id}" class="text-[11px] font-bold text-blue-600 underline">+ تحديد التكلفة</button>`}
+                    <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold">
+                        ${m.cost > 0 ? `التكلفة: <span class="num-ltr">${fmt(m.cost)}</span> ج.م` : 'مجانية (0 ج.م)'}
+                      </span>
+                      <span class="text-[10px] text-slate-400 font-semibold">${m.intervalKm > 0 ? `تتكرر كل ${fmt(m.intervalKm)} كم` : 'مرة واحدة'}</span>
                     </div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
@@ -1013,10 +1028,11 @@
           if (!m) return;
           document.getElementById('maintModalTitle').textContent = 'تعديل الصيانة';
           document.getElementById('maintEditId').value = m.id;
-          document.getElementById('maintNameInput').value = m.name;
-          document.getElementById('maintIntervalInput').value = m.intervalKm;
-          document.getElementById('maintLastOdoInput').value = m.lastOdo;
-          document.getElementById('maintCostInput').value = m.cost > 0 ? m.cost : '';
+          document.getElementById('maintNameInput').value = m.name || '';
+          document.getElementById('maintDetailsInput').value = m.spec || '';
+          document.getElementById('maintDueOdoInput').value = m.dueOdo ?? 0;
+          document.getElementById('maintIntervalInput').value = m.intervalKm ?? 0;
+          document.getElementById('maintCostInput').value = m.cost ?? 0;
           openModal('maintModal');
           return;
         }
@@ -1060,8 +1076,9 @@
         document.getElementById('maintModalTitle').textContent = 'إضافة صيانة جديدة';
         document.getElementById('maintEditId').value = '';
         document.getElementById('maintNameInput').value = '';
-        document.getElementById('maintIntervalInput').value = 10000;
-        document.getElementById('maintLastOdoInput').value = state.car.odometer;
+        document.getElementById('maintDetailsInput').value = '';
+        document.getElementById('maintDueOdoInput').value = state.car.odometer + 10000;
+        document.getElementById('maintIntervalInput').value = 0;
         document.getElementById('maintCostInput').value = '';
         openModal('maintModal');
       }
@@ -1142,7 +1159,7 @@
           station
         });
         if (odometer > state.car.odometer) state.car.odometer = odometer;
-        if (fullTank) state.car.fuelGaugeBars = state.car.fuelGaugeTotal || 8;
+        if (fullTank) state.car.fuelGaugeBars = 7;
         if (resetTripNow) state.car.tripResetOdo = state.car.odometer;
 
         saveState();
@@ -1157,15 +1174,17 @@
         e.preventDefault();
         const editId = document.getElementById('maintEditId').value;
         const name = document.getElementById('maintNameInput').value.trim();
-        const intervalKm = Number(document.getElementById('maintIntervalInput').value);
-        const lastOdo = Number(document.getElementById('maintLastOdoInput').value);
-        const cost = Math.max(0, Number(document.getElementById('maintCostInput').value) || 0);
-        if (!name || intervalKm <= 0) return;
+        const spec = document.getElementById('maintDetailsInput').value.trim();
+        const dueOdo = Math.max(0, Number(document.getElementById('maintDueOdoInput').value) || 0);
+        const intervalKm = Math.max(0, Number(document.getElementById('maintIntervalInput').value) || 0);
+        const rawCost = document.getElementById('maintCostInput').value;
+        const cost = rawCost === '' ? 0 : Math.max(0, Number(rawCost) || 0);
+        if (!name) return;
         if (editId) {
           const idx = state.maintenance.findIndex(x => x.id === editId);
-          if (idx !== -1) state.maintenance[idx] = { ...state.maintenance[idx], name, intervalKm, lastOdo, cost };
+          if (idx !== -1) state.maintenance[idx] = { ...state.maintenance[idx], name, spec, dueOdo, intervalKm, cost };
         } else {
-          state.maintenance.push({ id: 'm' + Date.now(), name, intervalKm, lastOdo, cost });
+          state.maintenance.push({ id: 'm' + Date.now(), name, spec, dueOdo, intervalKm, cost });
         }
         saveState();
         closeModal('maintModal');
@@ -1180,16 +1199,21 @@
         const cost = Number(document.getElementById('doneMaintCost').value) || 0;
         const m = state.maintenance.find(x => x.id === id);
         if (!m) return;
-        m.lastOdo = odo;
-        if (cost > 0) m.cost = cost;
         if (odo > state.car.odometer) state.car.odometer = odo;
         state.maintenanceLogs.push({
           id: 'ml' + Date.now(),
-          name: m.name,
+          name: m.name + (m.spec ? ` (${m.spec})` : ''),
           date: new Date().toISOString().slice(0, 10),
           odometer: odo,
           cost
         });
+        if (m.intervalKm > 0) {
+          m.dueOdo = odo + m.intervalKm;
+          m.cost = cost;
+        } else {
+          // صيانة لمرة واحدة (زي الـ 1,000 كم) — تتنقل للسجل وتتشال من القادمة
+          state.maintenance = state.maintenance.filter(x => x.id !== m.id);
+        }
         saveState();
         closeModal('doneMaintModal');
         renderAll();
@@ -1213,10 +1237,10 @@
       document.getElementById('startFreshBtn').addEventListener('click', () => {
         const odo = Number(document.getElementById('setCarOdo').value) || state.car.odometer;
         const name = document.getElementById('setCarName').value.trim() || 'بروتون ساجا';
-        state.car = { name, odometer: odo, tripResetOdo: odo, fuelGaugeBars: 8, fuelGaugeTotal: 8, gear: 'N' };
+        state.car = { name, odometer: odo, tripResetOdo: odo, fuelGaugeBars: 7, fuelGaugeTotal: 7, gear: 'N' };
         state.fillups = [];
         state.maintenanceLogs = [];
-        state.maintenance = getDefaultState().maintenance.map(m => ({ ...m, lastOdo: Math.floor(odo / m.intervalKm) * m.intervalKm }));
+        state.maintenance = getDefaultState().maintenance;
         saveState();
         closeModal('settingsModal');
         renderAll();
