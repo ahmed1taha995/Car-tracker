@@ -224,8 +224,8 @@
                 <i data-lucide="flame" class="w-4 h-4"></i>
               </span>
             </div>
-            <div class="text-xl font-extrabold text-slate-900"><span id="kpiAvgKmPerL" class="num-ltr">--</span> <span class="text-xs font-semibold text-slate-500">كم/لتر</span></div>
-            <div class="text-[11px] text-slate-400 mt-0.5">يعادل <span id="kpiLPer100" class="font-bold text-slate-600 num-ltr">--</span> لتر / 100 كم</div>
+            <div class="text-xl font-extrabold text-slate-900"><span id="kpiLPer100" class="num-ltr">--</span> <span class="text-xs font-semibold text-slate-500">لتر/100 كم</span></div>
+            <div class="text-[11px] text-slate-400 mt-0.5">يعادل <span id="kpiAvgKmPerL" class="font-bold text-slate-600 num-ltr">--</span> كم/لتر</div>
           </div>
 
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
@@ -236,7 +236,7 @@
               </span>
             </div>
             <div class="text-xl font-extrabold text-slate-900"><span id="kpiLastTankKm" class="num-ltr">--</span> <span class="text-xs font-semibold text-slate-500">كم</span></div>
-            <div class="text-[11px] text-slate-400 mt-0.5">بمعدل <span id="kpiLastTankRate" class="font-bold text-emerald-600 num-ltr">--</span> كم/لتر</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">بمعدل <span id="kpiLastTankRate" class="font-bold text-emerald-600 num-ltr">--</span> لتر/100 كم</div>
           </div>
 
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
@@ -458,7 +458,7 @@
         <!-- Consumption Trend Chart -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-extrabold text-slate-900">تطور استهلاك الوقود (كم/لتر)</h3>
+            <h3 class="text-sm font-extrabold text-slate-900">تطور استهلاك الوقود (لتر/100 كم)</h3>
             <span class="text-[11px] text-slate-400">للتفويلات الكاملة</span>
           </div>
           <div class="relative h-56">
@@ -491,7 +491,7 @@
             </div>
             <div class="bg-slate-50 p-3 rounded-xl">
               <span class="text-slate-500 block mb-1">أفضل معدل استهلاك</span>
-              <span id="repBestRate" class="text-base font-extrabold text-emerald-600 num-ltr">--</span> <span class="text-slate-500">كم/لتر</span>
+              <span id="repBestRate" class="text-base font-extrabold text-emerald-600 num-ltr">--</span> <span class="text-slate-500">لتر/100 كم</span>
             </div>
             <div class="bg-slate-50 p-3 rounded-xl">
               <span class="text-slate-500 block mb-1">مصاريف الصيانة المسجلة</span>
@@ -638,7 +638,7 @@
             </div>
             <div>
               <label for="fuelTripCompInput" class="block text-[11px] font-bold text-slate-700 mb-1">كمبيوتر السيارة</label>
-              <input id="fuelTripCompInput" type="number" step="0.1" min="2" max="40" placeholder="كم/لتر" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold num-ltr text-right" />
+              <input id="fuelTripCompInput" type="number" step="0.1" min="2" max="40" placeholder="لتر/100 كم" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold num-ltr text-right" />
             </div>
           </div>
 
@@ -646,7 +646,7 @@
           <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-3 cursor-pointer">
             <div>
               <span class="text-xs font-extrabold text-slate-800 block">تفويلة كاملة (Full Tank)</span>
-              <span class="text-[11px] text-slate-500">تتيح حساب دقيق لمتوسط كم/لتر</span>
+              <span class="text-[11px] text-slate-500">تتيح حساب دقيق لمتوسط لتر/100 كم</span>
             </div>
             <input id="fuelFullTankInput" type="checkbox" checked class="w-5 h-5 accent-blue-600 rounded" />
           </label>
@@ -1126,11 +1126,11 @@
             { id: 'd6', date: '2026-12-15', odometer: 12126 }
           ],
           fillups: [
-            { id: 'f1', date: '2026-10-20', odometer: 10280, liters: 36.0, pricePerLiter: 15.25, cost: 549, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerKmPerL: 13.6 },
-            { id: 'f2', date: '2026-11-04', odometer: 10750, liters: 37.2, pricePerLiter: 15.25, cost: 567, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'مختلط', tripComputerKmPerL: 13.8 },
-            { id: 'f3', date: '2026-11-18', odometer: 11210, liters: 36.8, pricePerLiter: 15.25, cost: 561, fuelType: 'بنزين 92', fullTank: true, station: 'شيل', drivingMode: 'مدينة', tripComputerKmPerL: 13.5 },
-            { id: 'f4', date: '2026-12-02', odometer: 11680, liters: 37.0, pricePerLiter: 15.25, cost: 564, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerKmPerL: 13.7 },
-            { id: 'f5', date: '2026-12-12', odometer: 12126, liters: 35.5, pricePerLiter: 15.25, cost: 541, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'سفر', tripComputerKmPerL: 13.9 }
+            { id: 'f1', date: '2026-10-20', odometer: 10280, liters: 36.0, pricePerLiter: 15.25, cost: 549, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerL100: 7.4 },
+            { id: 'f2', date: '2026-11-04', odometer: 10750, liters: 37.2, pricePerLiter: 15.25, cost: 567, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'مختلط', tripComputerL100: 7.2 },
+            { id: 'f3', date: '2026-11-18', odometer: 11210, liters: 36.8, pricePerLiter: 15.25, cost: 561, fuelType: 'بنزين 92', fullTank: true, station: 'شيل', drivingMode: 'مدينة', tripComputerL100: 7.5 },
+            { id: 'f4', date: '2026-12-02', odometer: 11680, liters: 37.0, pricePerLiter: 15.25, cost: 564, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية', drivingMode: 'مختلط', tripComputerL100: 7.3 },
+            { id: 'f5', date: '2026-12-12', odometer: 12126, liters: 35.5, pricePerLiter: 15.25, cost: 541, fuelType: 'بنزين 92', fullTank: true, station: 'توتال', drivingMode: 'سفر', tripComputerL100: 7.2 }
           ],
           maintenance: [
             { id: 'm0', name: 'صيانة الـ 1,000 كم (فحص وتربيط مبدئي)', intervalKm: 1000, lastOdo: 0, lastDate: '2025-07-10', isOneTime: true, completedOnce: true },
@@ -1274,19 +1274,19 @@
         const totalMaintCost = state.maintenanceLogs.reduce((acc, x) => acc + x.cost, 0);
 
         const lastRecord = enriched.length ? enriched[enriched.length - 1] : null;
-        const bestRate = validRates.length ? Math.max(...validRates.map(x => x.kmPerLiter)) : null;
+        const bestRate = validRates.length ? Math.min(...validRates.map(x => x.litersPer100)) : null;
 
-        // Check anomaly: if latest full-tank rate dropped >15% vs previous average
+        // Check anomaly: if latest full-tank L/100km increased >=15% vs previous average
         let anomaly = null;
         if (validRates.length >= 2) {
           const latest = validRates[validRates.length - 1];
           const earlier = validRates.slice(0, -1);
-          const earlierAvg = earlier.reduce((s, x) => s + x.kmPerLiter, 0) / earlier.length;
-          const dropPct = ((earlierAvg - latest.kmPerLiter) / earlierAvg) * 100;
-          if (dropPct >= 15) {
+          const earlierAvg = earlier.reduce((s, x) => s + x.litersPer100, 0) / earlier.length;
+          const increasePct = ((latest.litersPer100 - earlierAvg) / earlierAvg) * 100;
+          if (increasePct >= 15) {
             anomaly = {
-              dropPct: Math.round(dropPct),
-              latestRate: latest.kmPerLiter,
+              dropPct: Math.round(increasePct),
+              latestRate: latest.litersPer100,
               earlierAvg
             };
           }
@@ -1516,7 +1516,7 @@
             <td class="py-2 px-3 text-slate-600">${f.fuelType}</td>
             <td class="py-2 px-3 text-slate-700 num-ltr">${formatNum(f.liters, 1)} لتر</td>
             <td class="py-2 px-3 font-bold text-slate-900 num-ltr">${formatNum(f.cost)} ج.م</td>
-            <td class="py-2 px-3 font-bold text-emerald-700 num-ltr">${f.kmPerLiter ? formatNum(f.kmPerLiter, 1) + ' كم/لتر' : '--'}</td>
+            <td class="py-2 px-3 font-bold text-emerald-700 num-ltr">${f.litersPer100 ? formatNum(f.litersPer100, 1) + ' لتر/100 كم' : '--'}</td>
           </tr>
         `).join('');
 
@@ -1537,7 +1537,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
                 <span class="text-[11px] text-slate-500 block">متوسط الاستهلاك</span>
-                <strong class="text-sm font-extrabold text-blue-700 num-ltr">${fuelStats.avgKmPerL ? formatNum(fuelStats.avgKmPerL, 1) + ' كم/لتر' : '--'}</strong>
+                <strong class="text-sm font-extrabold text-blue-700 num-ltr">${fuelStats.avgLPer100 ? formatNum(fuelStats.avgLPer100, 1) + ' لتر/100 كم' : '--'}</strong>
               </div>
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
                 <span class="text-[11px] text-slate-500 block">تكلفة الكيلو (وقود)</span>
@@ -1656,8 +1656,8 @@
             ? formatNum(fuelStats.lastRecord.distSincePrev)
             : '--';
         document.getElementById('kpiLastTankRate').textContent =
-          fuelStats.lastRecord && fuelStats.lastRecord.kmPerLiter !== null
-            ? formatNum(fuelStats.lastRecord.kmPerLiter, 1)
+          fuelStats.lastRecord && fuelStats.lastRecord.litersPer100 !== null
+            ? formatNum(fuelStats.lastRecord.litersPer100, 1)
             : '--';
         document.getElementById('kpiCostPerKm').textContent =
           fuelStats.avgCostPerKm ? formatNum(fuelStats.avgCostPerKm, 2) : '--';
@@ -1669,7 +1669,7 @@
         if (fuelStats.anomaly) {
           anomalyBanner.classList.remove('hidden');
           document.getElementById('anomalyText').textContent =
-            `آخر تفويلة حققت ${formatNum(fuelStats.anomaly.latestRate, 1)} كم/لتر مقارنة بمتوسطك المعتاد (${formatNum(fuelStats.anomaly.earlierAvg, 1)} كم/لتر) — انخفاض بنسبة ${fuelStats.anomaly.dropPct}%. يُنصح بفحص ضغط الإطارات وفلتر الهواء.`;
+            `آخر تفويلة سجلت ${formatNum(fuelStats.anomaly.latestRate, 1)} لتر/100 كم مقارنة بمتوسطك المعتاد (${formatNum(fuelStats.anomaly.earlierAvg, 1)} لتر/100 كم) — زيادة بنسبة ${fuelStats.anomaly.dropPct}%. يُنصح بفحص ضغط الإطارات وفلتر الهواء.`;
         } else {
           anomalyBanner.classList.add('hidden');
         }
@@ -1744,25 +1744,30 @@
           }
         }
 
-        // Trip Computer Avg vs Actual Avg Verdict
+        // Trip Computer Avg vs Actual Avg Verdict (L/100km)
         const tripBox = document.getElementById('tripComputerVerdictBox');
-        const withComp = fuelStats.validRates.filter(f => f.tripComputerKmPerL && f.tripComputerKmPerL > 0);
+        const getCompL100 = (f) => {
+          if (f.tripComputerL100 && f.tripComputerL100 > 0) return f.tripComputerL100;
+          if (f.tripComputerKmPerL && f.tripComputerKmPerL > 0) return 100 / f.tripComputerKmPerL;
+          return null;
+        };
+        const withComp = fuelStats.validRates.filter(f => getCompL100(f) !== null);
         if (withComp.length === 0) {
           tripBox.className = 'text-[11px] rounded-xl px-3 py-2.5 border bg-slate-50 border-slate-200 text-slate-600';
-          tripBox.innerHTML = 'سجّل <strong>متوسط كمبيوتر السيارة</strong> عند التفويلة الجاية لنقارن مدى واقعيته باستهلاكك الفعلي.';
+          tripBox.innerHTML = 'سجّل <strong>متوسط كمبيوتر السيارة (لتر/100 كم)</strong> عند التفويلة الجاية لنقارن مدى واقعيته باستهلاكك الفعلي.';
         } else {
-          const avgComp = withComp.reduce((s, f) => s + f.tripComputerKmPerL, 0) / withComp.length;
-          const avgReal = withComp.reduce((s, f) => s + f.kmPerLiter, 0) / withComp.length;
-          const biasPct = Math.round(((avgComp - avgReal) / avgReal) * 100);
+          const avgComp = withComp.reduce((s, f) => s + getCompL100(f), 0) / withComp.length;
+          const avgReal = withComp.reduce((s, f) => s + f.litersPer100, 0) / withComp.length;
+          const biasPct = Math.round(((avgReal - avgComp) / avgReal) * 100);
           if (Math.abs(biasPct) <= 5) {
             tripBox.className = 'text-[11px] rounded-xl px-3 py-2.5 border bg-emerald-50 border-emerald-200 text-emerald-900';
-            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> دقيق جداً ✓ — الكمبيوتر يعرض <span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span> والفعلي <span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span> كم/لتر.`;
+            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> دقيق جداً ✓ — الكمبيوتر يعرض <span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span> والفعلي <span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span> لتر/100 كم.`;
           } else if (biasPct > 5) {
             tripBox.className = 'text-[11px] rounded-xl px-3 py-2.5 border bg-amber-50 border-amber-200 text-amber-950';
-            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> متفائل بنسبة <span class="num-ltr font-extrabold">+${biasPct}%</span> — يعرض <span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span> كم/لتر بينما الاستهلاك الحقيقي <span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span> كم/لتر.`;
+            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> متفائل بنسبة <span class="num-ltr font-extrabold">+${biasPct}%</span> — يعرض <span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span> لتر/100 كم بينما الاستهلاك الحقيقي <span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span> لتر/100 كم.`;
           } else {
             tripBox.className = 'text-[11px] rounded-xl px-3 py-2.5 border bg-blue-50 border-blue-200 text-blue-950';
-            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> متحفظ بنسبة <span class="num-ltr font-extrabold">${Math.abs(biasPct)}%</span> — استهلاكك الحقيقي (<span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span>) أفضل من رقم الكمبيوتر (<span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span>).`;
+            tripBox.innerHTML = `<strong>واقعية كمبيوتر السيارة:</strong> متحفظ بنسبة <span class="num-ltr font-extrabold">${Math.abs(biasPct)}%</span> — استهلاكك الحقيقي (<span class="num-ltr font-extrabold">${formatNum(avgReal, 1)}</span>) أفضل من رقم الكمبيوتر (<span class="num-ltr font-extrabold">${formatNum(avgComp, 1)}</span>) لتر/100 كم.`;
           }
         }
 
@@ -1847,8 +1852,8 @@
         }
 
         container.innerHTML = stats.enrichedDesc.map(f => {
-          const rateBadge = f.kmPerLiter !== null
-            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold"><span class="num-ltr">${formatNum(f.kmPerLiter, 1)}</span> كم/لتر</span>`
+          const rateBadge = f.litersPer100 !== null
+            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold"><span class="num-ltr">${formatNum(f.litersPer100, 1)}</span> لتر/100 كم</span>`
             : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">${f.fullTank ? 'نقطة البداية' : 'تفويلة جزئية'}</span>`;
 
           const distText = f.distSincePrev !== null
@@ -1982,14 +1987,14 @@
         const ctx1 = document.getElementById('consumptionChart').getContext('2d');
         if (consumptionChartInstance) consumptionChartInstance.destroy();
         const labels1 = stats.validRates.map(r => r.date.slice(5));
-        const values1 = stats.validRates.map(r => Number(r.kmPerLiter.toFixed(2)));
+        const values1 = stats.validRates.map(r => Number(r.litersPer100.toFixed(2)));
 
         consumptionChartInstance = new Chart(ctx1, {
           type: 'line',
           data: {
             labels: labels1.length ? labels1 : ['لا توجد بيانات'],
             datasets: [{
-              label: 'كم / لتر',
+              label: 'لتر / 100 كم',
               data: values1.length ? values1 : [0],
               borderColor: '#2563eb',
               backgroundColor: 'rgba(37, 99, 235, 0.12)',
@@ -2008,14 +2013,14 @@
               tooltip: {
                 rtl: true,
                 callbacks: {
-                  label: (ctx) => `${ctx.parsed.y} كم/لتر`
+                  label: (ctx) => `${ctx.parsed.y} لتر/100 كم`
                 }
               }
             },
             scales: {
               y: {
                 beginAtZero: false,
-                suggestedMin: 8,
+                suggestedMin: 4,
                 grid: { color: '#f1f5f9' }
               },
               x: {
@@ -2123,7 +2128,7 @@
           preview.classList.remove('hidden');
           document.getElementById('previewDistance').textContent = `${formatNum(dist)} كم`;
           document.getElementById('previewRate').textContent = fullTank
-            ? `${formatNum(dist / liters, 1)} كم/لتر`
+            ? `${formatNum((liters / dist) * 100, 1)} لتر/100 كم`
             : 'سيُحسب عند أول تفويلة كاملة';
         } else {
           preview.classList.add('hidden');
@@ -2491,7 +2496,7 @@
         };
 
         const rows = [
-          ['النوع', 'التاريخ', 'البيان / نوع الوقود', 'قراءة العداد (كم)', 'الكمية (لتر)', 'سعر اللتر (ج.م)', 'التكلفة (ج.م)', 'معدل الاستهلاك (كم/لتر)']
+          ['النوع', 'التاريخ', 'البيان / نوع الوقود', 'قراءة العداد (كم)', 'الكمية (لتر)', 'سعر اللتر (ج.م)', 'التكلفة (ج.م)', 'معدل الاستهلاك (لتر/100 كم)']
         ];
 
         fuelStats.enrichedDesc.forEach(f => {
@@ -2503,7 +2508,7 @@
             f.liters,
             f.pricePerLiter,
             f.cost,
-            f.kmPerLiter !== null ? Number(f.kmPerLiter.toFixed(2)) : ''
+            f.litersPer100 !== null ? Number(f.litersPer100.toFixed(2)) : ''
           ]);
         });
 
@@ -2668,7 +2673,7 @@
           fullTank,
           station,
           drivingMode,
-          tripComputerKmPerL: tripCompVal > 0 ? tripCompVal : null
+          tripComputerL100: tripCompVal > 0 ? tripCompVal : null
         });
         if (fullTank) {
           state.car.currentBars = state.car.fuelBarsTotal || 8;
@@ -2685,8 +2690,8 @@
         renderAll();
 
         const stats = computeFuelAnalytics();
-        const latestRate = stats.lastRecord && stats.lastRecord.kmPerLiter
-          ? ` — معدل الاستهلاك ${formatNum(stats.lastRecord.kmPerLiter, 1)} كم/لتر`
+        const latestRate = stats.lastRecord && stats.lastRecord.litersPer100
+          ? ` — معدل الاستهلاك ${formatNum(stats.lastRecord.litersPer100, 1)} لتر/100 كم`
           : '';
         showToast(`تم حفظ التفويلة بنجاح${latestRate}`);
       });
