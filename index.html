@@ -55,7 +55,7 @@
       to { opacity: 1; transform: translate(-50%, 0); }
     }
   </style>
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#090d14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
@@ -72,19 +72,19 @@
     </div>
 
     <!-- Header + Proton Saga Cluster + Trip Reset Bar -->
-    <header class="bg-slate-900 text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-md">
+    <header class="bg-[#090d14] text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-lg border-b-2 border-red-600/80">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center">
-            <i data-lucide="car-front" class="w-5 h-5 text-blue-400"></i>
+          <div class="w-9 h-9 rounded-xl bg-red-600/20 border border-red-500/40 flex items-center justify-center">
+            <i data-lucide="car-front" class="w-5 h-5 text-red-500"></i>
           </div>
           <div>
             <h1 id="headerCarName" class="text-base font-extrabold leading-tight">بروتون ساجا 2026</h1>
-            <p class="text-[11px] text-slate-400">1.3L أوتوماتيك • تانك 40 لتر</p>
+            <p class="text-[11px] text-slate-400">PROTON SAGA • 1.3L أوتوماتيك</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button id="openSpecsBtn" type="button" class="px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-400/30 text-blue-300 text-xs font-extrabold flex items-center gap-1.5 transition" title="دليل مواصفات بروتون ساجا 2026">
+          <button id="openSpecsBtn" type="button" class="px-3 py-2 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-500/40 text-red-300 text-xs font-extrabold flex items-center gap-1.5 transition" title="دليل مواصفات بروتون ساجا 2026">
             <i data-lucide="book-open" class="w-4 h-4"></i>
             <span>بيانات 2026</span>
           </button>
@@ -169,7 +169,7 @@
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
               <span>تصفير (0)</span>
             </button>
-            <button id="openQuickOdoBtn" type="button" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+            <button id="openQuickOdoBtn" type="button" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
               <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
               <span>تحديث العداد</span>
             </button>
@@ -184,22 +184,92 @@
       <!-- TAB 1: HOME (Ultra-clean: 2 actions + Fuel summary + Next Maintenance) -->
       <section id="view-home" class="space-y-4">
         <!-- Quick Actions -->
-        <div class="grid grid-cols-2 gap-3">
-          <button id="homeAddFuelBtn" type="button" class="bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-2xl py-3.5 px-4 shadow-sm flex items-center justify-center gap-2 text-sm font-extrabold transition">
+        <div class="grid grid-cols-3 gap-2.5">
+          <button id="homeAddFuelBtn" type="button" class="bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white rounded-2xl py-3 px-2 shadow-sm flex flex-col items-center justify-center gap-1 text-xs font-extrabold transition">
             <i data-lucide="fuel" class="w-5 h-5"></i>
             <span>سجّل تفويلة</span>
           </button>
-          <button id="homeAddMaintBtn" type="button" class="bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 border border-slate-200 rounded-2xl py-3.5 px-4 shadow-sm flex items-center justify-center gap-2 text-sm font-extrabold transition">
+          <button id="homeAddTripBtn" type="button" class="bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white rounded-2xl py-3 px-2 shadow-sm flex flex-col items-center justify-center gap-1 text-xs font-extrabold transition">
+            <i data-lucide="route" class="w-5 h-5 text-amber-400"></i>
+            <span>سجّل مشوار</span>
+          </button>
+          <button id="homeAddMaintBtn" type="button" class="bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 border border-slate-200 rounded-2xl py-3 px-2 shadow-sm flex flex-col items-center justify-center gap-1 text-xs font-extrabold transition">
             <i data-lucide="wrench" class="w-5 h-5 text-emerald-600"></i>
             <span>سجّل صيانة</span>
           </button>
+        </div>
+
+        <!-- Interactive 7-Bar Fuel Gauge Card (E -> F, 40L exact) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">شُرط البنزين (7 شُرط • 40 لتر)</h2>
+              <p class="text-[11px] text-slate-500">الأخيرة 10 لتر + 6 شُرط × 5 لتر — اضغط على أي شرطة</p>
+            </div>
+            <div class="text-left">
+              <strong id="homeGaugeLiters" class="text-base font-extrabold text-red-600 num-ltr">20</strong>
+              <span class="text-[11px] font-bold text-slate-500">لتر</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2" style="direction:ltr; unicode-bidi:isolate;">
+            <span class="text-xs font-extrabold text-red-600">E</span>
+            <div id="homeFuelBarsRow" class="flex-1 grid grid-cols-7 gap-1.5"></div>
+            <span class="text-xs font-extrabold text-emerald-600">F</span>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
+            <span>المستوى: <strong id="homeGaugeFraction" class="text-slate-900 num-ltr">3 / 7</strong></span>
+            <span>يمشيك فعلياً: <strong id="homeRealRange" class="text-emerald-700 font-extrabold">--</strong></span>
+          </div>
+        </div>
+
+        <!-- Smart Analytical Assistant Card (المساعد التحليلي الذكي) -->
+        <div class="bg-[#0f141f] text-white rounded-2xl p-4 border border-slate-800 shadow-md">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h2 class="text-sm font-extrabold leading-tight">المساعد التحليلي الذكي</h2>
+                <p class="text-[10px] text-slate-400">تحليل مباشر لاستهلاكك ومشيك وصيانتك</p>
+              </div>
+            </div>
+            <span id="aiCostPerKmBadge" class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-300 text-[11px] font-extrabold num-ltr">-- ج.م/كم</span>
+          </div>
+          <ul id="smartAssistantList" class="space-y-2 text-xs text-slate-200 leading-relaxed"></ul>
+        </div>
+
+        <!-- Compact Daily/Weekly/Monthly/Yearly Distance Summary -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-extrabold text-slate-900">مشي العربية (كم)</h2>
+            <button type="button" data-nav="trips" class="text-xs font-bold text-red-600">المشاوير ←</button>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="bg-slate-50 rounded-xl py-2 px-1">
+              <span class="text-[10px] text-slate-500 font-bold block">اليوم</span>
+              <strong id="homeDistDay" class="text-sm font-extrabold text-slate-900 num-ltr">0</strong>
+            </div>
+            <div class="bg-slate-50 rounded-xl py-2 px-1">
+              <span class="text-[10px] text-slate-500 font-bold block">الأسبوع</span>
+              <strong id="homeDistWeek" class="text-sm font-extrabold text-slate-900 num-ltr">0</strong>
+            </div>
+            <div class="bg-slate-50 rounded-xl py-2 px-1">
+              <span class="text-[10px] text-slate-500 font-bold block">الشهر</span>
+              <strong id="homeDistMonth" class="text-sm font-extrabold text-red-700 num-ltr">0</strong>
+            </div>
+            <div class="bg-slate-50 rounded-xl py-2 px-1">
+              <span class="text-[10px] text-slate-500 font-bold block">السنة</span>
+              <strong id="homeDistYear" class="text-sm font-extrabold text-slate-900 num-ltr">0</strong>
+            </div>
+          </div>
         </div>
 
         <!-- Fuel Summary Card -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-extrabold text-slate-900">ملخص البنزين</h2>
-            <button type="button" data-nav="fuel" class="text-xs font-bold text-blue-600">السجل ←</button>
+            <button type="button" data-nav="fuel" class="text-xs font-bold text-red-600">السجل ←</button>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div class="bg-slate-50 rounded-xl p-3">
@@ -227,7 +297,7 @@
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
           <div class="flex items-center justify-between mb-2.5">
             <h2 class="text-sm font-extrabold text-slate-900">أقرب صيانة جاية</h2>
-            <button type="button" data-nav="maintenance" class="text-xs font-bold text-blue-600">الكل ←</button>
+            <button type="button" data-nav="maintenance" class="text-xs font-bold text-red-600">الكل ←</button>
           </div>
           <div id="homeNextMaint"></div>
         </div>
@@ -240,7 +310,7 @@
             <h2 class="text-base font-extrabold text-slate-900">سجل البنزين</h2>
             <p class="text-xs text-slate-500">كل تفويلاتك وحساب لتر/100 كم</p>
           </div>
-          <button id="fuelTabAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+          <button id="fuelTabAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>تفويلة جديدة</span>
           </button>
@@ -249,12 +319,58 @@
         <div id="fuelListContainer" class="space-y-2.5"></div>
       </section>
 
+      <!-- TAB: TRIPS (المشاوير ومشي اليوم/الأسبوع/الشهر/السنة) -->
+      <section id="view-trips" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">سجل المشاوير</h2>
+            <p class="text-xs text-slate-500">احسب مشيك اليومي والأسبوعي والشهري والسنوي</p>
+          </div>
+          <button id="tripsTabAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>مشوار جديد</span>
+          </button>
+        </div>
+
+        <!-- 4 Totals Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <span class="text-[11px] text-slate-500 font-bold block">إجمالي اليوم</span>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5"><span id="tripTotalDay" class="num-ltr">0</span> <span class="text-xs text-slate-500 font-bold">كم</span></div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <span class="text-[11px] text-slate-500 font-bold block">إجمالي الأسبوع (7 أيام)</span>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5"><span id="tripTotalWeek" class="num-ltr">0</span> <span class="text-xs text-slate-500 font-bold">كم</span></div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-red-200/70 shadow-sm">
+            <span class="text-[11px] text-red-700 font-bold block">إجمالي الشهر الحالي</span>
+            <div class="text-lg font-extrabold text-red-700 mt-0.5"><span id="tripTotalMonth" class="num-ltr">0</span> <span class="text-xs text-slate-500 font-bold">كم</span></div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <span class="text-[11px] text-slate-500 font-bold block">إجمالي السنة</span>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5"><span id="tripTotalYear" class="num-ltr">0</span> <span class="text-xs text-slate-500 font-bold">كم</span></div>
+          </div>
+        </div>
+
+        <!-- Daily Totals Summary -->
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-500 mb-2">مشي كل يوم</h3>
+          <div id="dailySummaryList" class="space-y-2"></div>
+        </div>
+
+        <!-- Individual Trips Log -->
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-500 mb-2">تفاصيل المشاوير</h3>
+          <div id="tripsLogList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
       <!-- TAB 3: MAINTENANCE -->
       <section id="view-maintenance" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base font-extrabold text-slate-900">جدول الصيانات</h2>
-            <p class="text-xs text-slate-500">صيانات بروتون ساجا بالكيلومتر</p>
+            <p class="text-xs text-slate-500">جدول صيانات بروتون ساجا (1,000 حتى 150,000 كم)</p>
           </div>
           <button id="maintTabAddBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -275,12 +391,16 @@
 
     </main>
 
-    <!-- Bottom Navigation (3 Clean Tabs) -->
-    <nav class="bottom-nav fixed bottom-0 w-full bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-2 z-30">
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 font-extrabold transition">
+    <!-- Bottom Navigation (4 Clean Tabs) -->
+    <nav class="bottom-nav fixed bottom-0 w-full bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 z-30">
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-red-600 font-extrabold transition">
           <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
           <span class="text-[11px]">الرئيسية</span>
+        </button>
+        <button type="button" data-nav="trips" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-semibold transition">
+          <i data-lucide="route" class="w-5 h-5 mb-0.5"></i>
+          <span class="text-[11px]">المشاوير</span>
         </button>
         <button type="button" data-nav="fuel" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-semibold transition">
           <i data-lucide="fuel" class="w-5 h-5 mb-0.5"></i>
@@ -305,10 +425,10 @@
         <form id="quickOdoForm" class="space-y-4">
           <div>
             <label for="quickOdoInput" class="block text-xs font-bold text-slate-700 mb-1.5">العداد الكلي الحالي (كم)</label>
-            <input id="quickOdoInput" type="number" min="0" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-lg font-extrabold num-ltr text-right focus:outline-none focus:border-blue-500" />
+            <input id="quickOdoInput" type="number" min="0" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-lg font-extrabold num-ltr text-right focus:outline-none focus:border-red-500" />
             <p id="quickOdoDiffHint" class="text-xs text-slate-500 mt-1.5"></p>
           </div>
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm">
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-sm">
             حفظ وتحديث العداد
           </button>
         </form>
@@ -330,7 +450,7 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">نوع البنزين</label>
             <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-fuel-type="بنزين 92" data-price="15.25" class="fuel-type-btn py-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 text-xs font-extrabold">بنزين 92</button>
+              <button type="button" data-fuel-type="بنزين 92" data-price="15.25" class="fuel-type-btn py-2 rounded-xl border-2 border-red-600 bg-red-50 text-red-700 text-xs font-extrabold">بنزين 92</button>
               <button type="button" data-fuel-type="بنزين 95" data-price="17.00" class="fuel-type-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold">بنزين 95</button>
               <button type="button" data-fuel-type="بنزين 80" data-price="13.75" class="fuel-type-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold">بنزين 80</button>
             </div>
@@ -373,7 +493,7 @@
           <div class="space-y-2 pt-1">
             <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer">
               <span class="text-xs font-bold text-slate-800">تفويلة كاملة (فول تانك)</span>
-              <input id="fuelFullTankInput" type="checkbox" checked class="w-5 h-5 accent-blue-600 rounded" />
+              <input id="fuelFullTankInput" type="checkbox" checked class="w-5 h-5 accent-red-600 rounded" />
             </label>
             <label class="flex items-center justify-between bg-amber-50/70 border border-amber-200 rounded-xl px-3.5 py-2.5 cursor-pointer">
               <span class="text-xs font-bold text-amber-950">تصفير عداد الرحلة (TRIP) مع التفويلة</span>
@@ -381,12 +501,12 @@
             </label>
           </div>
 
-          <div id="fuelPreviewBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs text-blue-950">
+          <div id="fuelPreviewBox" class="hidden bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs text-red-950">
             <span>الاستهلاك المتوقع</span>
-            <strong id="fuelPreviewVal" class="font-extrabold text-blue-700 num-ltr"></strong>
+            <strong id="fuelPreviewVal" class="font-extrabold text-red-700 num-ltr"></strong>
           </div>
 
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm">
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-sm">
             حفظ التفويلة
           </button>
         </form>
@@ -508,6 +628,57 @@
     </div>
 
 
+
+    <!-- MODAL 7: ADD TRIP LOG (مشوار جديد) -->
+    <div id="tripModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold text-slate-900">تسجيل مشوار جديد</h3>
+          <button type="button" data-close-modal="tripModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form id="tripForm" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="tripDateInput" class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+              <input id="tripDateInput" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+            </div>
+            <div>
+              <label for="tripTimeInput" class="block text-xs font-bold text-slate-700 mb-1">الوقت</label>
+              <input id="tripTimeInput" type="time" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold num-ltr text-right" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="tripOdoInput" class="block text-xs font-bold text-slate-700 mb-1">عداد العربية (كم)</label>
+              <input id="tripOdoInput" type="number" min="0" step="any" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold num-ltr text-right" />
+            </div>
+            <div>
+              <label for="tripRangeInput" class="block text-xs font-bold text-slate-700 mb-1">فاضل كام كيلو عداد</label>
+              <input id="tripRangeInput" type="number" min="0" step="any" placeholder="مثال: 148" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-extrabold num-ltr text-right" />
+            </div>
+          </div>
+
+          <div>
+            <label for="tripNoteInput" class="block text-xs font-bold text-slate-700 mb-1">ملاحظة / وجهة المشوار (اختياري)</label>
+            <input id="tripNoteInput" type="text" placeholder="مثال: الشغل، مشوار مدينة نصر..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
+          </div>
+
+          <div id="tripPreviewBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs text-amber-950">
+            <span>مسافة المشوار ده</span>
+            <strong id="tripPreviewKm" class="font-extrabold text-amber-800 num-ltr"></strong>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-sm">
+            حفظ المشوار
+          </button>
+        </form>
+      </div>
+    </div>
+
     <!-- MODAL 6: PROTON SAGA 2026 OFFICIAL SPECS & FLUIDS GUIDE -->
     <div id="specsModal" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto space-y-4">
@@ -522,12 +693,12 @@
         </div>
 
         <!-- Oils & Fluids -->
-        <div class="bg-blue-50/60 border border-blue-100 rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-extrabold text-blue-900 flex items-center gap-1.5">
-            <i data-lucide="droplets" class="w-4 h-4 text-blue-600"></i>
+        <div class="bg-red-50/50 border border-red-100 rounded-2xl p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-red-900 flex items-center gap-1.5">
+            <i data-lucide="droplets" class="w-4 h-4 text-red-600"></i>
             <span>الزيوت والسوائل الرسمية</span>
           </div>
-          <div class="divide-y divide-blue-100/80 text-xs">
+          <div class="divide-y divide-red-100/80 text-xs">
             <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">زيت الموتور (بالفلتر)</span><strong class="text-slate-900 num-ltr">4.05 L • 10W-30 (API SL)</strong></div>
             <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">زيت الفتيس الأوتوماتيك</span><strong class="text-slate-900 num-ltr">ATF SP-III / AW-1</strong></div>
             <div class="py-1.5 flex justify-between gap-2"><span class="text-slate-600">مياه الردياتير (بالقربة)</span><strong class="text-slate-900 num-ltr">5.0 L (LLC / XLC)</strong></div>
@@ -604,13 +775,27 @@
             { id: 'f2', date: '2026-12-02', odometer: 11680, liters: 37.0, pricePerLiter: 15.25, cost: 564, fuelType: 'بنزين 92', fullTank: true, station: 'موبيل' },
             { id: 'f3', date: '2026-12-12', odometer: 12126, liters: 35.5, pricePerLiter: 15.25, cost: 541, fuelType: 'بنزين 92', fullTank: true, station: 'وطنية' }
           ],
+          maintScheduleVersion: 2,
           maintenance: [
-            { id: 'm0', name: 'صيانة الـ 1,000 كم (زيرو)', spec: 'تربيط وفحص أولي', dueOdo: 1000, intervalKm: 0, cost: 0 },
-            { id: 'm1', name: 'صيانة الـ 10,000 كم', spec: 'زيت الموتور (4.05 لتر 10W-30) + فلتر زيت + فحص شامل', dueOdo: 10000, intervalKm: 10000, cost: 4600 },
-            { id: 'm2', name: 'صيانة الـ 20,000 كم', spec: 'تغيير فلتر الهواء + فلتر التكييف + زيت وفلتر', dueOdo: 20000, intervalKm: 20000, cost: 0 },
-            { id: 'm3', name: 'صيانة الـ 40,000 كم', spec: 'بوجيهات + فلتر بنزين + زيت الفتيس (ATF SP-III / AW-1)', dueOdo: 40000, intervalKm: 40000, cost: 0 }
+            { id: 's1',   name: 'صيانة الـ 1,000 كم (زيرو)', spec: 'فحص وتربيط عفشة فقط', dueOdo: 1000, intervalKm: 0, months: 'بداية التشغيل', cost: 0 },
+            { id: 's10',  name: 'صيانة الـ 10,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + مستلزمات تنظيف وتشحيم', dueOdo: 10000, intervalKm: 0, months: '6 شهور', cost: null },
+            { id: 's20',  name: 'صيانة الـ 20,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + فلتر بنزين + فلتر هواء + بوجيهات + مستلزمات', dueOdo: 20000, intervalKm: 0, months: 'سنة (12 شهر)', cost: null },
+            { id: 's30',  name: 'صيانة الـ 30,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + مستلزمات تنظيف وتشحيم', dueOdo: 30000, intervalKm: 0, months: '18 شهر', cost: null },
+            { id: 's40',  name: 'صيانة الـ 40,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + فلتر بنزين + فلتر هواء + بوجيهات + زيت باور + زيت فرامل + مياه ردياتير + مستلزمات', dueOdo: 40000, intervalKm: 0, months: 'سنتين (24 شهر)', cost: null },
+            { id: 's50',  name: 'صيانة الـ 50,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + مستلزمات تنظيف وتشحيم', dueOdo: 50000, intervalKm: 0, months: '30 شهر', cost: null },
+            { id: 's60',  name: 'صيانة الـ 60,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + فلتر بنزين + فلتر هواء + بوجيهات + زيت فتيس + مستلزمات', dueOdo: 60000, intervalKm: 0, months: '3 سنين (36 شهر)', cost: null },
+            { id: 's70',  name: 'صيانة الـ 70,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + مستلزمات تنظيف وتشحيم', dueOdo: 70000, intervalKm: 0, months: '42 شهر', cost: null },
+            { id: 's80',  name: 'صيانة الـ 80,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + فلتر بنزين + فلتر هواء + بوجيهات + زيت باور + زيت فرامل + مياه ردياتير + مستلزمات', dueOdo: 80000, intervalKm: 0, months: '4 سنين (48 شهر)', cost: null },
+            { id: 's90',  name: 'صيانة الـ 90,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + مستلزمات تنظيف وتشحيم', dueOdo: 90000, intervalKm: 0, months: '54 شهر', cost: null },
+            { id: 's100', name: 'صيانة الـ 100,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + فلتر بنزين + فلتر هواء + بوجيهات + سير وبلية كاتينة + سير إدارة + مستلزمات', dueOdo: 100000, intervalKm: 0, months: '5 سنين (60 شهر)', cost: null },
+            { id: 's110', name: 'صيانة الـ 110,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + مستلزمات تنظيف وتشحيم', dueOdo: 110000, intervalKm: 0, months: '66 شهر', cost: null },
+            { id: 's120', name: 'صيانة الـ 120,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + فلتر بنزين + فلتر هواء + بوجيهات + زيت باور + زيت فتيس + زيت فرامل + مياه ردياتير + مستلزمات', dueOdo: 120000, intervalKm: 0, months: '6 سنين (72 شهر)', cost: null },
+            { id: 's130', name: 'صيانة الـ 130,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + مستلزمات تنظيف وتشحيم', dueOdo: 130000, intervalKm: 0, months: '78 شهر', cost: null },
+            { id: 's140', name: 'صيانة الـ 140,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + فلتر بنزين + فلتر هواء + بوجيهات + مستلزمات', dueOdo: 140000, intervalKm: 0, months: '7 سنين (84 شهر)', cost: null },
+            { id: 's150', name: 'صيانة الـ 150,000 كم', spec: 'زيت المحرك + فلتر زيت + جوان طبة + مستلزمات تنظيف وتشحيم', dueOdo: 150000, intervalKm: 0, months: '90 شهر', cost: null }
           ],
-          maintenanceLogs: []
+          maintenanceLogs: [],
+          trips: []
         };
       }
 
@@ -628,19 +813,21 @@
           }
           if (car.tripResetOdo > car.odometer) car.tripResetOdo = car.odometer;
           if (!car.gear) car.gear = 'N';
-          const maint = Array.isArray(parsed.maintenance)
+          const maint = (parsed.maintScheduleVersion === 2 && Array.isArray(parsed.maintenance))
             ? parsed.maintenance.map(m => ({
                 ...m,
-                dueOdo: typeof m.dueOdo === 'number' ? m.dueOdo : ((Number(m.lastOdo) || 0) + (Number(m.intervalKm) || 10000)),
+                dueOdo: typeof m.dueOdo === 'number' ? m.dueOdo : 0,
                 intervalKm: typeof m.intervalKm === 'number' ? m.intervalKm : 0,
-                cost: typeof m.cost === 'number' ? m.cost : 0
+                cost: (m.cost === null || m.cost === undefined || m.cost === '') ? null : Number(m.cost)
               }))
             : def.maintenance;
           return {
+            maintScheduleVersion: 2,
             car,
             fillups: Array.isArray(parsed.fillups) ? parsed.fillups : def.fillups,
             maintenance: maint,
-            maintenanceLogs: Array.isArray(parsed.maintenanceLogs) ? parsed.maintenanceLogs : []
+            maintenanceLogs: Array.isArray(parsed.maintenanceLogs) ? parsed.maintenanceLogs : [],
+            trips: Array.isArray(parsed.trips) ? parsed.trips : []
           };
         } catch (e) {
           return getDefaultState();
@@ -761,13 +948,224 @@
         }).join('');
       }
 
+      function getLocalDateStr(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function getLocalTimeStr(d = new Date()) {
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function computeTripStats() {
+        const sorted = [...(state.trips || [])].sort((a, b) => {
+          const ka = `${a.date}T${a.time || '00:00'}`;
+          const kb = `${b.date}T${b.time || '00:00'}`;
+          if (ka !== kb) return ka.localeCompare(kb);
+          return (Number(a.odometer) || 0) - (Number(b.odometer) || 0);
+        });
+
+        const enriched = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const t = sorted[i];
+          const prevOdo = i > 0
+            ? Number(sorted[i - 1].odometer)
+            : (typeof t.prevOdo === 'number' ? t.prevOdo : Number(t.odometer));
+          const drivenKm = Math.max(0, (Number(t.odometer) || 0) - prevOdo);
+          enriched.push({ ...t, drivenKm });
+        }
+
+        const now = new Date();
+        const todayStr = getLocalDateStr(now);
+        const curMonth = todayStr.slice(0, 7);
+        const curYear = todayStr.slice(0, 4);
+        const todayMs = new Date(todayStr + 'T00:00:00').getTime();
+
+        let day = 0, week = 0, month = 0, year = 0;
+        const byDay = {};
+
+        enriched.forEach(t => {
+          const km = t.drivenKm;
+          if (!byDay[t.date]) byDay[t.date] = { date: t.date, km: 0, count: 0 };
+          byDay[t.date].km += km;
+          byDay[t.date].count += 1;
+
+          if (t.date === todayStr) day += km;
+          const tMs = new Date(t.date + 'T00:00:00').getTime();
+          const diffDays = Math.floor((todayMs - tMs) / 86400000);
+          if (diffDays >= 0 && diffDays < 7) week += km;
+          if (t.date.slice(0, 7) === curMonth) month += km;
+          if (t.date.slice(0, 4) === curYear) year += km;
+        });
+
+        const dailyList = Object.values(byDay).sort((a, b) => b.date.localeCompare(a.date));
+        return { listDesc: [...enriched].reverse(), dailyList, day, week, month, year };
+      }
+
+      function renderTripsTab() {
+        const st = computeTripStats();
+        document.getElementById('tripTotalDay').textContent = fmt(st.day);
+        document.getElementById('tripTotalWeek').textContent = fmt(st.week);
+        document.getElementById('tripTotalMonth').textContent = fmt(st.month);
+        document.getElementById('tripTotalYear').textContent = fmt(st.year);
+
+        const dailyBox = document.getElementById('dailySummaryList');
+        if (!st.dailyList.length) {
+          dailyBox.innerHTML = '<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200">لسه مفيش مشاوير مسجلة. اضغط «مشوار جديد» عشان يبدأ يحسب مشي كل يوم.</div>';
+        } else {
+          dailyBox.innerHTML = st.dailyList.map(d => `
+            <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200/80 flex items-center justify-between text-xs">
+              <div>
+                <span class="font-extrabold text-slate-900 num-ltr">${d.date}</span>
+                <span class="text-[11px] text-slate-400 mr-2">(${d.count} ${d.count === 1 ? 'مشوار' : 'مشاوير'})</span>
+              </div>
+              <strong class="text-red-700 font-extrabold"><span class="num-ltr">${fmt(d.km)}</span> كم</strong>
+            </div>
+          `).join('');
+        }
+
+        const logBox = document.getElementById('tripsLogList');
+        if (!st.listDesc.length) {
+          logBox.innerHTML = '';
+        } else {
+          logBox.innerHTML = st.listDesc.map(t => `
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold num-ltr">${t.date}</span>
+                  <span class="text-[11px] text-slate-500 font-bold num-ltr">${t.time || ''}</span>
+                  ${t.note ? `<span class="text-xs font-bold text-slate-700">${t.note}</span>` : ''}
+                </div>
+                <button type="button" data-del-trip="${t.id}" class="p-1 text-slate-400 hover:text-rose-600" title="حذف المشوار">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                <div class="text-slate-600 space-x-2 space-x-reverse">
+                  <span>العداد: <strong class="text-slate-900 num-ltr">${fmt(t.odometer)}</strong> كم</span>
+                  ${t.remainingRange !== null && t.remainingRange !== undefined && t.remainingRange !== ''
+                    ? `<span>•</span><span>فاضل: <strong class="text-emerald-700 num-ltr">${fmt(t.remainingRange)}</strong> كم</span>`
+                    : ''}
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-extrabold">+<span class="num-ltr">${fmt(t.drivenKm)}</span> كم</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderHomeFuelBarsAndAssistant(fuel, tripSt, maintList) {
+        const total = 7;
+        const bars = Math.max(0, Math.min(total, state.car.fuelGaugeBars ?? 3));
+        const liters = fuelBarsToLiters(bars);
+        document.getElementById('homeGaugeLiters').textContent = fmt(liters);
+        document.getElementById('homeGaugeFraction').textContent = `${bars} / ${total}`;
+
+        // Real range based on user's actual L/100km (fallback to Saga typical 6.5 L/100km)
+        const effL100 = fuel.avgL100 || 6.5;
+        const realRangeKm = liters > 0 ? Math.round((liters / effL100) * 100) : 0;
+        document.getElementById('homeRealRange').textContent = liters > 0 ? `≈ ${fmt(realRangeKm)} كم` : '0 كم';
+
+        const row = document.getElementById('homeFuelBarsRow');
+        row.innerHTML = Array.from({ length: total }, (_, idx) => {
+          const level = idx + 1;
+          const lit = level <= bars;
+          const ltsAtBar = fuelBarsToLiters(level);
+          const colorCls = lit
+            ? (level === 1 ? 'bg-red-600 text-white border-red-700 shadow-sm' : 'bg-slate-900 text-white border-slate-900 shadow-sm')
+            : 'bg-slate-100 text-slate-400 border-slate-200 hover:bg-slate-200';
+          return `
+            <button type="button" data-fuel-bar="${level}" class="h-10 rounded-xl border ${colorCls} flex flex-col items-center justify-center transition active:scale-95" title="${level}/7 (${ltsAtBar} لتر)">
+              <span class="text-[11px] font-extrabold leading-none num-ltr">${ltsAtBar}</span>
+              <span class="text-[8px] opacity-75 leading-none mt-0.5">${level === 1 ? 'احتياطي' : 'لتر'}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Cost per km badge
+        const latestFill = fuel.listDesc.length ? fuel.listDesc[0] : null;
+        const pricePerL = latestFill && latestFill.pricePerLiter ? latestFill.pricePerLiter : 15.25;
+        const costPerKm = fuel.avgL100 ? (fuel.avgL100 / 100) * pricePerL : null;
+        document.getElementById('aiCostPerKmBadge').textContent = costPerKm ? `${fmt(costPerKm, 2)} ج.م/كم` : '-- ج.م/كم';
+
+        // Build live Smart Analytical Assistant insights
+        const insights = [];
+
+        // 1. Fuel efficiency insight
+        if (fuel.avgL100) {
+          if (fuel.avgL100 <= 6.5) {
+            insights.push(`🟢 <strong>استهلاك ممتاز:</strong> متوسطك <span class="num-ltr font-extrabold text-emerald-300">${fmt(fuel.avgL100, 1)} لتر/100 كم</span> — اقتصادي جداً وممتاز لبروتون ساجا.`);
+          } else if (fuel.avgL100 <= 8.2) {
+            insights.push(`🟡 <strong>استهلاك طبيعي:</strong> متوسطك <span class="num-ltr font-extrabold text-amber-300">${fmt(fuel.avgL100, 1)} لتر/100 كم</span> — مناسب للزحام والتكييف (المتداول للساجا 5.6–7.5).`);
+          } else {
+            insights.push(`🔴 <strong>استهلاك مرتفع نسبياً:</strong> متوسطك <span class="num-ltr font-extrabold text-red-400">${fmt(fuel.avgL100, 1)} لتر/100 كم</span> — راجع ضغط الكاوتش (32 أمامي / 29 خلفي) وفلتر الهواء.`);
+          }
+        } else {
+          insights.push(`⛽ سجّل تفويلتين كاملتين عشان أحسبلك متوسط <strong>لتر/100 كم</strong> وتكلفة الكيلومتر بدقة.`);
+        }
+
+        // 2. Fuel bars vs latest logged dashboard remaining range
+        const latestTripWithRange = (tripSt.listDesc || []).find(t => t.remainingRange !== null && t.remainingRange !== undefined && t.remainingRange !== '');
+        if (latestTripWithRange && liters > 0) {
+          const dashR = Number(latestTripWithRange.remainingRange);
+          const diffR = realRangeKm - dashR;
+          if (Math.abs(diffR) <= 25) {
+            insights.push(`🎯 <strong>دقة عداد المدى:</strong> عداد العربية بيقول <span class="num-ltr font-bold">${fmt(dashR)} كم</span> والمتوقع فعلياً من الـ ${liters} لتر حوالي <span class="num-ltr font-bold text-emerald-300">${fmt(realRangeKm)} كم</span> (متطابق).`);
+          } else if (dashR > realRangeKm) {
+            insights.push(`⚠️ <strong>انتبه للمدى:</strong> العداد بيقول فاضل <span class="num-ltr font-bold">${fmt(dashR)} كم</span>، لكن بالاستهلاك الفعلي الـ ${liters} لتر يمشوك حوالي <span class="num-ltr font-bold text-amber-300">${fmt(realRangeKm)} كم</span>.`);
+          } else {
+            insights.push(`✅ <strong>معاك أمان زيادة:</strong> العداد متحفظ (<span class="num-ltr font-bold">${fmt(dashR)} كم</span>)، لكن الـ ${liters} لتر يمشوك فعلياً حوالي <span class="num-ltr font-bold text-emerald-300">${fmt(realRangeKm)} كم</span>.`);
+          }
+        } else if (bars <= 1) {
+          insights.push(`⛽ <strong>وصلت للشرطة الأخيرة (10 لتر احتياطي):</strong> يفضل تفوّل خلال أقرب <span class="num-ltr font-bold text-amber-300">${fmt(realRangeKm)} كم</span>.`);
+        }
+
+        // 3. Daily / Monthly driving rate insight
+        if (tripSt.dailyList && tripSt.dailyList.length > 0) {
+          const totalDaysLogged = tripSt.dailyList.length;
+          const totalLoggedKm = tripSt.dailyList.reduce((s, d) => s + d.km, 0);
+          const avgPerDay = Math.round(totalLoggedKm / totalDaysLogged);
+          const estPerMonth = avgPerDay * 30;
+          insights.push(`🛣️ <strong>معدل مشيك:</strong> بتمشي حوالي <span class="num-ltr font-bold text-amber-300">${fmt(avgPerDay)} كم/يوم</span> (بمعدل متوقع ~<span class="num-ltr font-bold">${fmt(estPerMonth)} كم/شهر</span>).`);
+        } else {
+          insights.push(`🛣️ سجّل مشاويرك اليومية عشان أحسبلك متوسط مشيك اليومي والشهري وموعد الصيانة بالأيام.`);
+        }
+
+        // 4. Next maintenance ETA insight
+        if (maintList && maintList.length > 0) {
+          const top = maintList[0];
+          if (top.remaining <= 0) {
+            insights.push(`🔧 <strong>صيانة مستحقة الآن:</strong> ${top.name} متأخرة بـ <span class="num-ltr font-bold text-red-400">${fmt(Math.abs(top.remaining))} كم</span>.`);
+          } else {
+            let etaTxt = '';
+            if (tripSt.dailyList && tripSt.dailyList.length > 0) {
+              const avgD = tripSt.dailyList.reduce((s, d) => s + d.km, 0) / tripSt.dailyList.length;
+              if (avgD > 5) etaTxt = ` (تقريباً بعد ${Math.max(1, Math.round(top.remaining / avgD))} يوم بمعدل مشيك)`;
+            }
+            insights.push(`🔧 <strong>الصيانة الجاية:</strong> ${top.name} بعد <span class="num-ltr font-bold text-white">${fmt(top.remaining)} كم</span>${etaTxt}.`);
+          }
+        }
+
+        document.getElementById('smartAssistantList').innerHTML = insights
+          .map(item => `<li class="bg-slate-800/70 rounded-xl px-3 py-2 border border-slate-700/60">${item}</li>`)
+          .join('');
+      }
+
       function renderHome() {
         const fuel = computeFuelStats();
         document.getElementById('homeAvgL100').textContent = fuel.avgL100 ? fmt(fuel.avgL100, 1) : '--';
         document.getElementById('homeLastL100').textContent = fuel.lastRate ? fmt(fuel.lastRate, 1) : '--';
         document.getElementById('homeTotalFuelCost').textContent = fmt(fuel.totalCost);
+        const tripSt = computeTripStats();
+        document.getElementById('homeDistDay').textContent = fmt(tripSt.day);
+        document.getElementById('homeDistWeek').textContent = fmt(tripSt.week);
+        document.getElementById('homeDistMonth').textContent = fmt(tripSt.month);
+        document.getElementById('homeDistYear').textContent = fmt(tripSt.year);
 
         const maintList = computeMaintList();
+        renderHomeFuelBarsAndAssistant(fuel, tripSt, maintList);
         const box = document.getElementById('homeNextMaint');
         if (!maintList.length) {
           box.innerHTML = '<p class="text-xs text-slate-400">لا توجد صيانات مسجلة بعد.</p>';
@@ -784,7 +1182,7 @@
             <div>
               <div class="text-sm font-extrabold text-slate-900">${top.name}</div>
               <div class="text-xs mt-0.5">${remText} <span class="text-slate-400">(عند <span class="num-ltr">${fmt(top.nextOdo)}</span> كم)</span></div>
-              <div class="text-[11px] text-emerald-700 font-bold mt-0.5">التكلفة: ${top.cost > 0 ? `<span class="num-ltr">${fmt(top.cost)}</span> ج.م` : 'مجانية (0 ج.م)'}</div>
+              <div class="text-[11px] text-emerald-700 font-bold mt-0.5">${top.cost === null ? `<button type="button" data-edit-maint="${top.id}" class="text-red-600 underline">+ تحديد التكلفة</button>` : (top.cost > 0 ? `التكلفة: <span class="num-ltr">${fmt(top.cost)}</span> ج.م` : 'مجانية (0 ج.م)')}</div>
             </div>
             <button type="button" data-mark-done="${top.id}" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold">
               تمت ✓
@@ -807,7 +1205,7 @@
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">${f.station || 'محطة'}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-red-700 text-xs font-extrabold">${f.station || 'محطة'}</span>
                 <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">${f.fuelType}</span>
                 <span class="text-[11px] text-slate-400 num-ltr">${f.date}</span>
               </div>
@@ -856,16 +1254,16 @@
                       ${badge}
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5">${rem} • القادم عند <span class="num-ltr font-bold">${fmt(m.nextOdo)}</span> كم</p>
-                    ${m.spec ? `<p class="text-[11px] text-blue-700 font-bold mt-0.5">${m.spec}</p>` : ''}
+                    ${m.spec ? `<p class="text-[11px] text-red-700 font-bold mt-0.5">${m.spec}</p>` : ''}
                     <div class="mt-1.5 flex items-center gap-2 flex-wrap">
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold">
-                        ${m.cost > 0 ? `التكلفة: <span class="num-ltr">${fmt(m.cost)}</span> ج.م` : 'مجانية (0 ج.م)'}
-                      </span>
-                      <span class="text-[10px] text-slate-400 font-semibold">${m.intervalKm > 0 ? `تتكرر كل ${fmt(m.intervalKm)} كم` : 'مرة واحدة'}</span>
+                      ${m.cost === null
+                        ? `<button type="button" data-edit-maint="${m.id}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-extrabold">+ تحديد التكلفة</button>`
+                        : `<button type="button" data-edit-maint="${m.id}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold">${m.cost > 0 ? `التكلفة: <span class="num-ltr">${fmt(m.cost)}</span> ج.م` : 'مجانية (0 ج.م)'}</button>`}
+                      ${m.months ? `<span class="text-[10px] text-slate-400 font-semibold">${m.months}</span>` : ''}
                     </div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-edit-maint="${m.id}" class="p-1.5 text-slate-400 hover:text-blue-600" title="تعديل"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                    <button type="button" data-edit-maint="${m.id}" class="p-1.5 text-slate-400 hover:text-red-600" title="تعديل"><i data-lucide="pencil" class="w-4 h-4"></i></button>
                     <button type="button" data-del-maint="${m.id}" class="p-1.5 text-slate-400 hover:text-rose-600" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                   </div>
                 </div>
@@ -905,6 +1303,7 @@
       function renderAll() {
         renderCluster();
         renderHome();
+        renderTripsTab();
         renderFuelTab();
         renderMaintTab();
         if (window.lucide) lucide.createIcons();
@@ -912,12 +1311,12 @@
 
       function switchTab(tab) {
         currentTab = tab;
-        ['home', 'fuel', 'maintenance'].forEach(t => {
+        ['home', 'trips', 'fuel', 'maintenance'].forEach(t => {
           document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         });
         document.querySelectorAll('.nav-btn').forEach(btn => {
           const active = btn.getAttribute('data-nav') === tab;
-          btn.classList.toggle('text-blue-600', active);
+          btn.classList.toggle('text-red-600', active);
           btn.classList.toggle('font-extrabold', active);
           btn.classList.toggle('text-slate-400', !active);
           btn.classList.toggle('font-semibold', !active);
@@ -976,7 +1375,7 @@
           const val = Number(bar.getAttribute('data-fuel-bar'));
           state.car.fuelGaugeBars = (state.car.fuelGaugeBars === val && val === 1) ? 0 : val;
           saveState();
-          renderCluster();
+          renderAll();
           const lts = fuelBarsToLiters(state.car.fuelGaugeBars);
           showToast(`البنزين: ${state.car.fuelGaugeBars} من ${state.car.fuelGaugeTotal} شُرط (≈ ${lts} لتر)`);
           return;
@@ -990,7 +1389,7 @@
           document.querySelectorAll('.fuel-type-btn').forEach(b => {
             const on = b === ft;
             b.className = on
-              ? 'fuel-type-btn py-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 text-xs font-extrabold'
+              ? 'fuel-type-btn py-2 rounded-xl border-2 border-red-600 bg-red-50 text-red-700 text-xs font-extrabold'
               : 'fuel-type-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold';
           });
           const liters = Number(document.getElementById('fuelLitersInput').value);
@@ -1016,7 +1415,7 @@
           document.getElementById('doneMaintId').value = m.id;
           document.getElementById('doneMaintLabel').textContent = m.name;
           document.getElementById('doneMaintOdo').value = state.car.odometer;
-          document.getElementById('doneMaintCost').value = m.cost > 0 ? m.cost : '';
+          document.getElementById('doneMaintCost').value = (m.cost !== null && m.cost !== undefined) ? m.cost : '';
           openModal('doneMaintModal');
           return;
         }
@@ -1032,7 +1431,7 @@
           document.getElementById('maintDetailsInput').value = m.spec || '';
           document.getElementById('maintDueOdoInput').value = m.dueOdo ?? 0;
           document.getElementById('maintIntervalInput').value = m.intervalKm ?? 0;
-          document.getElementById('maintCostInput').value = m.cost ?? 0;
+          document.getElementById('maintCostInput').value = (m.cost === null || m.cost === undefined) ? '' : m.cost;
           openModal('maintModal');
           return;
         }
@@ -1044,6 +1443,16 @@
           saveState();
           renderAll();
           showToast('تم حذف الصيانة');
+          return;
+        }
+
+        const delT = e.target.closest('[data-del-trip]');
+        if (delT) {
+          const id = delT.getAttribute('data-del-trip');
+          state.trips = (state.trips || []).filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('تم حذف المشوار');
           return;
         }
 
@@ -1069,6 +1478,56 @@
       document.getElementById('openQuickOdoBtn').addEventListener('click', openQuickOdo);
       document.getElementById('clusterTripClick').addEventListener('click', resetTrip);
       document.getElementById('resetTripBtn').addEventListener('click', resetTrip);
+      function openTripModal() {
+        document.getElementById('tripDateInput').value = getLocalDateStr();
+        document.getElementById('tripTimeInput').value = getLocalTimeStr();
+        document.getElementById('tripOdoInput').value = state.car.odometer;
+        document.getElementById('tripRangeInput').value = '';
+        document.getElementById('tripNoteInput').value = '';
+        document.getElementById('tripPreviewBox').classList.add('hidden');
+        openModal('tripModal');
+      }
+      document.getElementById('homeAddTripBtn').addEventListener('click', openTripModal);
+      document.getElementById('tripsTabAddBtn').addEventListener('click', openTripModal);
+      document.getElementById('tripOdoInput').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        const diff = val - state.car.odometer;
+        const box = document.getElementById('tripPreviewBox');
+        if (diff > 0) {
+          box.classList.remove('hidden');
+          document.getElementById('tripPreviewKm').textContent = `+${fmt(diff)} كم`;
+        } else {
+          box.classList.add('hidden');
+        }
+      });
+      document.getElementById('tripForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('tripDateInput').value || getLocalDateStr();
+        const time = document.getElementById('tripTimeInput').value || getLocalTimeStr();
+        const odometer = Number(document.getElementById('tripOdoInput').value);
+        const rawRange = document.getElementById('tripRangeInput').value;
+        const remainingRange = rawRange === '' ? null : Math.max(0, Number(rawRange) || 0);
+        const note = document.getElementById('tripNoteInput').value.trim();
+        if (isNaN(odometer) || odometer < 0) return;
+
+        if (!Array.isArray(state.trips)) state.trips = [];
+        const prevOdo = state.car.odometer;
+        state.trips.push({
+          id: 't' + Date.now(),
+          date,
+          time,
+          odometer,
+          prevOdo,
+          remainingRange,
+          note
+        });
+        if (odometer > state.car.odometer) state.car.odometer = odometer;
+        saveState();
+        closeModal('tripModal');
+        renderAll();
+        const diff = Math.max(0, odometer - prevOdo);
+        showToast(diff > 0 ? `تم تسجيل المشوار (+${fmt(diff)} كم)` : 'تم تسجيل المشوار');
+      });
       document.getElementById('homeAddFuelBtn').addEventListener('click', openFuelModal);
       document.getElementById('fuelTabAddBtn').addEventListener('click', openFuelModal);
 
@@ -1178,7 +1637,7 @@
         const dueOdo = Math.max(0, Number(document.getElementById('maintDueOdoInput').value) || 0);
         const intervalKm = Math.max(0, Number(document.getElementById('maintIntervalInput').value) || 0);
         const rawCost = document.getElementById('maintCostInput').value;
-        const cost = rawCost === '' ? 0 : Math.max(0, Number(rawCost) || 0);
+        const cost = rawCost === '' ? null : Math.max(0, Number(rawCost) || 0);
         if (!name) return;
         if (editId) {
           const idx = state.maintenance.findIndex(x => x.id === editId);
@@ -1240,6 +1699,7 @@
         state.car = { name, odometer: odo, tripResetOdo: odo, fuelGaugeBars: 7, fuelGaugeTotal: 7, gear: 'N' };
         state.fillups = [];
         state.maintenanceLogs = [];
+        state.trips = [];
         state.maintenance = getDefaultState().maintenance;
         saveState();
         closeModal('settingsModal');
